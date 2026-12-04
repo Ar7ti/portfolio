@@ -1,30 +1,38 @@
 ---
 /**
- * Media + LEAD blocks + link pills of a case (or a sub-project).
- * Two columns on desktop (media left, text right); `stacked` puts media on top (sub-projects).
+ * Media + highlight cards of a case (or a sub-project).
+ * Media is a bento: the first item is the big one (a web app gets a browser frame with its
+ * address), the rest sit beside it (below it when `stacked`). Blocks become short cards with an
+ * icon and a kicker ("My part", "Hardest call", …); the "Team." block becomes a credits line.
  * Media kinds: image (optionally linked, e.g. a video thumbnail), YouTube Short, gameplay video.
  */
 import type { CollectionEntry } from 'astro:content';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import type { IconName } from '../../lib/icons';
 import { imageInfo } from '../../lib/media';
 import { matchReceipt } from '../../lib/receipts';
+import { rich } from '../../lib/rich';
 import Claim from '../content/Claim.astro';
-import Lead from '../type/Lead.astro';
+import ReceiptMark from '../receipts/ReceiptMark.astro';
+import Icon from '../ui/Icon.astro';
 
 type Case = CollectionEntry<'cases'>['data'];
 
 interface Props {
   media: Case['media'];
   blocks: Case['blocks'];
-  links: Case['links'];
   stacked?: boolean;
+  /** Show at most this many highlight cards (home page); the rest live on the case page. */
+  limit?: number | undefined;
+  /** Address shown in the browser frame around the first screenshot. */
+  frameUrl?: string | undefined;
   /** For claim → receipt links. */
   slug?: string;
   receipts?: Case['receipts'];
 }
 
-const { media, blocks, links, stacked = false, slug = '', receipts } = Astro.props;
+const { media, blocks, stacked = false, limit, frameUrl, slug = '', receipts } = Astro.props;
 const inPublic = (path: string) => existsSync(join(process.cwd(), 'public', path));
 
 /** Short thumbnails live at /media/projects/short-<video id>.webp (SOURCES.md). */
@@ -33,20 +41,61 @@ const shortThumb = (href: string) => {
   const src = `/media/projects/short-${id}`;
   return inPublic(`${src}.webp`) ? src : undefined;
 };
-const sizes = '(max-width: 860px) 100vw, 50vw';
+
+const KICKER_ICONS: Record<string, IconName> = {
+  'My part': 'user',
+  'Hardest call': 'puzzle',
+  'Proof it works': 'check',
+  'Team result': 'users',
+  'Built with AI': 'sparkles',
+  'Next time': 'arrow',
+  Code: 'code',
+  Built: 'layers',
+};
+const kicker = (lead: string) => lead.replace(/\.$/, '');
+
+const team = blocks.find((b) => b.lead === 'Team.');
+const cards = blocks.filter((b) => b !== team).slice(0, limit ?? Infinity);
+
+const html = (block: Case['blocks'][number]) => {
+  let out = rich(block.text);
+  for (const person of block.people ?? []) {
+    const name = rich(person.name);
+    if (!out.includes(name)) throw new Error(`"${person.name}" is not in "${block.text}"`);
+    out = out.replace(name, `<a href="${rich(person.href)}">${name}</a>`);
+  }
+  return out;
+};
+
+const host = frameUrl ? new URL(frameUrl).host : undefined;
+const [primary, ...rest] = media;
+const restPortrait =
+  rest.length > 0 &&
+  rest.every((item) => {
+    if ('kind' in item) return item.kind === 'short';
+    const info = imageInfo(item.src);
+    return info.height > info.width;
+  });
+const big = '(max-width: 860px) 100vw, 760px';
+const small = '(max-width: 860px) 50vw, 380px';
 ---
 
 <div class:list={['case-body', { stacked }]}>
   {media.length > 0 && (
-    <div class="figs">
-      {media.map((item) => {
+    <div class:list={['figs', { solo: rest.length === 0, 'rest-portrait': restPortrait }]}>
+      {media.map((item, index) => {
+        const isPrimary = item === primary;
+        const sizes = isPrimary ? big : small;
         if ('kind' in item && item.kind === 'video') {
           const poster = imageInfo(item.poster);
           const sources = (['webm', 'mp4'] as const).filter((ext) =>
             inPublic(`${item.src}.${ext}`),
           );
           return (
-            <figure class="fig large video-slot" data-facts={item.facts?.join(' ')}>
+            <figure
+              class:list={['fig', 'large', 'video-slot', { primary: isPrimary }]}
+              data-facts={item.facts?.join(' ')}
+            >
               {sources.length > 0 ? (
                 <video
                   class="gameplay"
@@ -82,13 +131,7 @@ const sizes = '(max-width: 860px) 100vw, 50vw';
         }
         if ('kind' in item) {
           const thumb = shortThumb(item.href);
-          if (!thumb) {
-            return (
-              <a class="pill short-pill" href={item.href} data-facts={item.facts.join(' ')}>
-                {item.label}
-              </a>
-            );
-          }
+          if (!thumb) return null;
           const info = imageInfo(thumb);
           return (
             <figure class="fig short" data-facts={item.facts.join(' ')}>
@@ -123,38 +166,89 @@ const sizes = '(max-width: 860px) 100vw, 50vw';
             decoding="async"
           />
         );
+        const framed = isPrimary && host && !portrait;
         return (
           <figure
-            class:list={['fig', item.size ?? 'large', { portrait }]}
+            class:list={['fig', item.size ?? 'large', { portrait, primary: isPrimary, framed }]}
             data-facts={item.facts?.join(' ')}
+            data-index={index}
           >
-            {item.href ? (
-              <a class="fig-link" href={item.href}>
-                {img}
-              </a>
-            ) : (
-              img
-            )}
+            {(() => {
+              const inner = framed ? (
+                <div class="browser">
+                  <div class="browser-bar" aria-hidden="true">
+                    <span class="dots">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span class="addr label">{host}</span>
+                  </div>
+                  {img}
+                </div>
+              ) : (
+                img
+              );
+              if (item.href && item.hrefLabel)
+                return (
+                  <a class="open-link" href={item.href}>
+                    {inner}
+                    <span class="open-badge">
+                      {item.hrefLabel}
+                      <Icon name="external" size={15} />
+                    </span>
+                  </a>
+                );
+              if (item.href)
+                return (
+                  <a class="fig-link" href={item.href}>
+                    {inner}
+                  </a>
+                );
+              return inner;
+            })()}
             {item.caption && <Claim as="figcaption" class="label" claim={item.caption} />}
           </figure>
         );
       })}
     </div>
   )}
-  <div class="blocks">
-    {blocks.map((block) => (
-      <Lead block={block} receipt={matchReceipt(slug, block.facts, receipts)} />
-    ))}
-    {links.length > 0 && (
-      <p class="pills">
-        {links.map((link) => (
-          <a class="pill" href={link.href} data-facts={link.facts?.join(' ')}>
-            {link.label}
-          </a>
-        ))}
-      </p>
-    )}
-  </div>
+
+  {cards.length > 0 && (
+    <ul class="blocks">
+      {cards.map((block) => {
+        const receipt = matchReceipt(slug, block.facts, receipts);
+        const name = kicker(block.lead);
+        return (
+          <li
+            class="block-card"
+            data-facts={block.facts?.length ? block.facts.join(' ') : undefined}
+          >
+            <p class="block-kicker">
+              <span class="block-icon">
+                <Icon name={KICKER_ICONS[name] ?? 'spark'} size={16} />
+              </span>
+              <span class="label kicker-text">{name}</span>
+            </p>
+            <p class="block-text">
+              <Fragment set:html={html(block)} />
+              {receipt && <ReceiptMark receipt={receipt} />}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+
+  {team && (
+    <p class="team" data-facts={team.facts?.join(' ')}>
+      <span class="team-icon">
+        <Icon name="users" size={18} />
+      </span>
+      <span class="team-lead label">{kicker(team.lead)}:</span>
+      <span set:html={html(team)} />
+    </p>
+  )}
 </div>
 
 <script>
@@ -174,38 +268,47 @@ const sizes = '(max-width: 860px) 100vw, 50vw';
 <style>
   .case-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(28px, 5vw, 72px);
-    align-items: start;
+    gap: clamp(18px, 2.4vw, 28px);
+    min-width: 0;
   }
 
-  .case-body.stacked {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-  }
-
-  /* Two tracks: wide media spans both, a phone screenshot and a Short thumbnail sit side by side. */
+  /* Bento: big item left (2/3), the rest stacked on the right (1/3). */
   .figs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px;
     align-items: start;
     min-width: 0;
   }
 
+  .figs.solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figs.rest-portrait {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 0.5fr));
+  }
+
   .fig {
-    grid-column: 1 / -1;
+    min-width: 0;
     margin: 0;
   }
 
-  .fig.small {
-    max-width: 70%;
+  .fig.primary {
+    grid-row: span 3;
   }
 
-  .fig.portrait,
-  .fig.short {
-    grid-column: auto;
-    max-width: none;
+  .stacked .figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stacked .fig.primary {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .stacked .fig:not(.primary) {
+    max-width: 260px;
   }
 
   .fig img,
@@ -215,11 +318,144 @@ const sizes = '(max-width: 860px) 100vw, 50vw';
     border-radius: var(--radius-m);
   }
 
+  .fig.primary > img,
+  .fig.primary > video,
+  .fig.primary .fig-link img {
+    box-shadow:
+      0 30px 70px -36px var(--glow),
+      0 0 0 1px var(--rule);
+  }
+
   .video-slot img,
   .video-slot video {
     aspect-ratio: 16 / 9;
     object-fit: cover;
     background: var(--c-deep);
+  }
+
+  /* Browser frame around a web app screenshot. */
+  .browser {
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: #1b1d22;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 40px 80px -40px var(--glow),
+      0 24px 50px -30px rgb(0 0 0 / 0.6);
+  }
+
+  .browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 34px;
+    padding: 0 14px;
+    background: #24272e;
+  }
+
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+
+  .dots i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .dots i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .addr {
+    flex: 1;
+    max-width: 360px;
+    margin: 0 auto;
+    padding: 3px 12px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.07);
+    color: rgb(255 255 255 / 0.62);
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .browser img {
+    border-radius: 0;
+  }
+
+  /* Linked screenshot / photo: the whole image opens the project (or the post); a badge in the
+     corner says where it goes, and lifts on hover. */
+  .open-link {
+    position: relative;
+    display: block;
+    border-radius: var(--radius-m);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .open-link img {
+    transition: filter 0.4s;
+  }
+
+  .open-badge {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: var(--radius-pill);
+    background: rgb(9 7 9 / 0.72);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .open-link .browser,
+    .open-link > img,
+    .open-badge {
+      transition:
+        translate 0.6s var(--ease-spring, ease-out),
+        box-shadow 0.6s var(--ease-spring, ease-out),
+        background-color 0.3s;
+    }
+
+    .open-link:hover .browser,
+    .open-link:hover > img {
+      translate: 0 -4px;
+    }
+
+    .open-link:hover .open-badge {
+      translate: 0 -6px;
+    }
+  }
+
+  .open-link:hover .open-badge,
+  .open-link:focus-visible .open-badge {
+    background: var(--button-bg);
+    color: var(--button-fg);
+  }
+
+  .open-link:hover > img {
+    filter: brightness(1.06);
   }
 
   /* Linked media (a video thumbnail): a play badge over the image. */
@@ -238,16 +474,16 @@ const sizes = '(max-width: 860px) 100vw, 50vw';
   }
 
   .fig-link::before {
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
   }
 
   .fig-link::after {
-    width: 20px;
-    height: 24px;
+    width: 18px;
+    height: 21px;
     margin-left: 3px;
     background: var(--c-night);
     clip-path: polygon(0 0, 100% 50%, 0 100%);
@@ -261,55 +497,113 @@ const sizes = '(max-width: 860px) 100vw, 50vw';
     color: inherit;
   }
 
+  /* Highlight cards. */
   .blocks {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stacked .blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .block-card {
     min-width: 0;
+    padding: 20px 22px 22px;
+    border-radius: var(--radius-l);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
   }
 
-  .blocks :global(.lead-block) {
-    max-width: 34em;
+  .block-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
   }
 
-  .blocks :global(.lead-block a) {
+  .block-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--chip-bg);
+    color: var(--accent);
+  }
+
+  .block-kicker .kicker-text {
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--label);
+  }
+
+  .block-text {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--fg-body);
+  }
+
+  .block-text :global(b) {
+    font-weight: 800;
+    color: var(--fg-strong);
+  }
+
+  .block-text :global(a) {
     font-weight: 700;
     color: var(--fg-strong);
   }
 
-  .pills {
+  .team {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin: 0;
-  }
-
-  .pill {
-    display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 8px 16px;
-    border: 2px solid currentColor;
-    border-radius: var(--radius-pill);
-    font-size: 15px;
+    gap: 6px 10px;
+    margin: 0;
+    font-size: 16px;
+    color: var(--fg-body);
+  }
+
+  .team-icon {
+    display: inline-grid;
+    color: var(--label);
+  }
+
+  .team-lead {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--label);
+  }
+
+  .team :global(a) {
     font-weight: 700;
-    text-decoration: none;
     color: var(--fg-strong);
-  }
-
-  .pill:hover {
-    background: var(--fg-strong);
-    border-color: var(--fg-strong);
-    color: var(--bg);
-  }
-
-  .short-pill {
-    justify-self: start;
   }
 
   @media (max-width: 860px) {
-    .case-body {
-      grid-template-columns: minmax(0, 1fr);
+    .figs,
+    .figs.rest-portrait {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fig.primary {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+
+    .figs:not(.rest-portrait) .fig:not(.primary) {
+      grid-column: 1 / -1;
     }
   }
 </style>

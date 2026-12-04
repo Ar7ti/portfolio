@@ -14,6 +14,8 @@ import Claim from '../content/Claim.astro';
 import Label from '../type/Label.astro';
 import { rich } from '../../lib/rich';
 import { data } from '../../lib/content';
+import type { IconName } from '../../lib/icons';
+import Icon from '../ui/Icon.astro';
 import seaDay from '../../assets/hero/sea-day.webp';
 import seaIsland from '../../assets/hero/sea-island.webp';
 
@@ -27,6 +29,12 @@ const links = hero.contacts
   .filter((id) => id !== 'email')
   .map((id) => contacts.get(id))
   .filter((c): c is NonNullable<typeof c> & { href: string } => Boolean(c?.href));
+const CONTACT_ICONS: Record<string, IconName> = {
+  linkedin: 'linkedin',
+  github: 'github',
+  cv: 'file',
+  telegram: 'send',
+};
 ---
 
 <!-- Fixed backdrop for the live sea (tier 1/2), behind the whole page. Opaque sections cover
@@ -87,33 +95,53 @@ const links = hero.contacts
         {hero.h1.map((line, i) => (i === 0 ? line : [<br />, line]))}
       </h1>
       <Claim as="p" class="hero-line" claim={hero.line} />
-      <Claim as="p" class="label hero-stack" claim={hero.stack} />
+      <p class="label hero-stack" data-facts={hero.stack.facts.join(' ')}>
+        {hero.stack.text
+          .split(' · ')
+          .map((item, i) => [
+            i > 0 && <span class="visually-hidden"> · </span>,
+            <span class="stack-item">{item}</span>,
+          ])}
+      </p>
 
       <ul class="chips">
         {hero.chips.map((chip) => (
-          <li data-facts={chip.facts.join(' ')}>
-            <span class:list={['chip-big', { 'chip-won': chip.highlight }]}>{chip.value}</span>
-            <span class="chip-label">{chip.label.replaceAll(' · ', ' · ')}</span>
+          <li class:list={{ 'chip-hl': chip.highlight }} data-facts={chip.facts.join(' ')}>
+            {chip.icon && (
+              <span class="chip-icon">
+                <Icon name={chip.icon} size={22} />
+              </span>
+            )}
+            <span class="chip-text">
+              <span class:list={['chip-big', { 'chip-won': chip.highlight }]}>{chip.value}</span>
+              <span class="chip-label">{chip.label.replaceAll(' · ', '\u00a0· ')}</span>
+            </span>
           </li>
         ))}
       </ul>
 
       <div class="contact-row">
-        <a class="button" href={email.href} data-facts={email.facts.join(' ')}>
+        <a class="button mail" href={email.href} data-facts={email.facts.join(' ')}>
+          <Icon name="mail" size={20} />
           {email.display}
         </a>
         <button class="copy" type="button" data-copy={email.display}>
+          <Icon name="copy" size={16} />
           <span class="label copy-text">Copy</span>
         </button>
         <span class="copy-status visually-hidden" role="status" aria-live="polite"></span>
         <ul class="links" aria-label="Elsewhere">
-          {links.map((link) => (
-            <li>
-              <a href={link.href} data-facts={link.facts.join(' ')}>
-                {link.label}
-              </a>
-            </li>
-          ))}
+          {links.map((link) => {
+            const icon = CONTACT_ICONS[link.id];
+            return (
+              <li>
+                <a href={link.href} data-facts={link.facts.join(' ')}>
+                  {icon && <Icon name={icon} size={18} />}
+                  {link.label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>
@@ -344,18 +372,26 @@ const links = hero.contacts
   }
 
   /* Light backing like the links below it: the line sits over the sea and must stay AA. */
-  :global(.hero-stack) {
-    display: inline-block;
+  .hero-stack {
+    display: flex;
+    width: fit-content;
+    flex-wrap: wrap;
+    gap: 6px;
     margin: -14px 0 24px;
-    padding: 4px 10px;
-    border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--c-foam) 92%, transparent);
+  }
+
+  /* Light backing: the chips sit over the sea and must stay AA. */
+  .stack-item {
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--c-foam) 90%, transparent);
+    box-shadow: 0 6px 16px -10px rgb(14 59 87 / 0.5);
     color: var(--fg-strong);
     font-weight: 700;
   }
 
   @media (min-width: 861px) {
-    :global(.hero-stack) {
+    .hero-stack {
       font-size: 13px;
     }
   }
@@ -429,7 +465,7 @@ const links = hero.contacts
       margin-bottom: 18px;
     }
 
-    :global(.hero-stack) {
+    .hero-stack {
       margin: -2px 0 12px;
     }
 
@@ -500,15 +536,48 @@ const links = hero.contacts
     list-style: none;
   }
 
+  /* Glass stat cards over the sea: icon tile, big value, a short label under it. */
   .chips li {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 18px 10px 14px;
-    border: 2px solid var(--c-deep);
-    border-radius: 18px;
-    background: var(--c-foam);
-    box-shadow: 0 4px 0 var(--c-deep);
+    gap: 14px;
+    padding: 12px 20px 12px 12px;
+    border-radius: 22px;
+    background: rgb(255 255 255 / 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.9),
+      0 1px 2px rgb(14 59 87 / 0.08),
+      0 18px 40px -22px rgb(14 59 87 / 0.55);
+  }
+
+  .chips li.chip-hl {
+    background: linear-gradient(135deg, #fff7d6 0%, #ffe28a 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(255 201 51 / 0.9),
+      0 18px 44px -18px rgb(255 170 0 / 0.65);
+  }
+
+  .chip-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    background: var(--c-deep);
+    color: #fff;
+  }
+
+  .chip-hl .chip-icon {
+    background: #1d1606;
+    color: var(--c-signal);
+  }
+
+  .chip-text {
+    display: grid;
+    gap: 3px;
   }
 
   .chip-big {
@@ -522,35 +591,82 @@ const links = hero.contacts
   }
 
   .chip-won {
-    padding: 2px 8px;
-    border-radius: var(--radius-s);
-    background: var(--c-signal);
+    color: #1d1606;
   }
 
   .chip-label {
-    max-width: 15ch;
-    font-size: 15px;
-    font-weight: 500;
+    max-width: 19ch;
+    font-size: 14px;
+    font-weight: 600;
     line-height: 1.25;
+    color: color-mix(in srgb, var(--c-ink) 80%, transparent);
   }
 
   .contact-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 18px;
+    gap: 12px;
+  }
+
+  .mail {
+    gap: 10px;
+    min-height: 54px;
+    padding: 14px 24px 14px 20px;
+    background: linear-gradient(135deg, #14507a 0%, var(--c-deep) 55%, #082a40 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 14px 30px -12px rgb(14 59 87 / 0.8);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mail,
+    .copy,
+    .links a {
+      transition:
+        translate 0.5s var(--ease-spring, ease-out),
+        box-shadow 0.5s var(--ease-spring, ease-out),
+        background-color 0.2s;
+    }
+
+    .mail:hover,
+    .copy:hover,
+    .links a:hover {
+      translate: 0 -2px;
+    }
+  }
+
+  .mail:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 20px 40px -12px rgb(14 59 87 / 0.9);
   }
 
   /* The lower hero runs over the sea: Copy and the links carry their own light backing,
      so their text stays AA on any water, day or dusk. */
-  .copy {
-    min-height: 48px;
-    padding: 0 16px;
-    border: 2px solid currentColor;
+  .copy,
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 54px;
+    padding: 0 20px;
+    border: 0;
     border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--c-foam) 88%, transparent);
+    background: rgb(255 255 255 / 0.8);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.95),
+      0 10px 26px -16px rgb(14 59 87 / 0.6);
     color: var(--c-deep);
+    font-weight: 700;
+    text-decoration: none;
     cursor: pointer;
+  }
+
+  .copy[hidden] {
+    display: none;
   }
 
   .copy .label {
@@ -560,34 +676,20 @@ const links = hero.contacts
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .links a {
-    display: inline-block;
-    padding: 10px 14px;
-    border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--c-foam) 88%, transparent);
-    font-weight: 700;
-    color: var(--c-deep);
-  }
-
-  /* Pills read as buttons already: no underline inside them, only on hover. */
-  .links a {
-    text-decoration: none;
-  }
-
   .links a:hover {
-    text-decoration: underline;
+    background: #fff;
   }
 
   @media (max-width: 560px) {
     .chips {
       flex-direction: column;
-      align-items: flex-start;
+      align-items: stretch;
     }
 
     .chip-label {

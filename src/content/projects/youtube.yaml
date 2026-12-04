@@ -28,4 +28,9 @@ media:
       caption: { text: 172K, facts: [YT5] },
     }
 links:
-  - { label: Watch on YouTube, href: 'https://www.youtube.com/@Sharky_main', facts: [P8] }
+  - {
+      label: Watch on YouTube,
+      href: 'https://www.youtube.com/@Sharky_main',
+      facts: [P8],
+      icon: youtube,
+    }

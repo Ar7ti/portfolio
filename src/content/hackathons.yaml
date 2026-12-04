@@ -3,12 +3,22 @@
   label: { text: Hackathons · 2026, facts: [H10] }
   title: { text: 3 hackathons. 4 projects., facts: [H10] }
   rows:
-    - { event: Junction X Vaasa, month: Oct, project: Guardio, team: team, facts: [H7, G4] }
+    - {
+        event: Junction X Vaasa,
+        month: Oct,
+        project: Guardio,
+        team: Team of 4,
+        href: '#more',
+        thumb: /media/projects/guardio-home,
+        facts: [H7, G4],
+      }
     - {
         event: Junction X Turku,
         month: Oct,
         project: Ocean Radar + Life Simulator,
         team: solo,
+        href: '#case-junction-x-turku',
+        thumb: /media/projects/ocean-radar-hero,
         facts: [H8],
       }
     - {
@@ -16,6 +26,7 @@
         month: Nov,
         project: Shill or Chill,
         team: Team of 4,
+        href: '#case-shill-or-chill',
         result: won the Oxylabs challenge,
         highlight: true,
         facts: [H1, H2, H3],

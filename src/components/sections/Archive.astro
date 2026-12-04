@@ -21,9 +21,11 @@ const archive = await data('archive', 'summary');
         {archive.items.map((item) => (
           <li data-facts={item.facts.join(' ')}>
             <span class="archive-text">
-              <b>{item.name}</b>
-              {item.tag && <span class="label archive-tag">{item.tag}</span>}
-              {` · ${item.text}`}
+              <b>
+                {item.name}
+                {item.tag && <span class="label archive-tag">{item.tag}</span>}
+              </b>
+              {item.text}
             </span>
             <span class="archive-meta">
               <span class="label">{item.year}</span>
@@ -42,7 +44,7 @@ const archive = await data('archive', 'summary');
   }
 
   .archive-details {
-    max-width: 860px;
+    max-width: none;
     padding-top: 18px;
     border-top: 2px solid var(--c-deep);
   }
@@ -84,23 +86,31 @@ const archive = await data('archive', 'summary');
   }
 
   .archive-list {
-    margin: 18px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 12px;
+    margin: 20px 0 0;
     padding: 0;
     list-style: none;
   }
 
   .archive-list li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 16px;
-    align-items: baseline;
-    padding: 12px 0;
-    border-top: 1px solid var(--rule);
-    font-size: 17px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: var(--radius-m);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    font-size: 16px;
     line-height: 1.45;
   }
 
   .archive-list b {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 17px;
     font-weight: 800;
     color: var(--fg-strong);
   }
@@ -120,7 +130,7 @@ const archive = await data('archive', 'summary');
     display: flex;
     gap: 14px;
     align-items: baseline;
-    justify-content: flex-end;
+    justify-content: space-between;
   }
 
   .archive-meta a {
@@ -129,16 +139,5 @@ const archive = await data('archive', 'summary');
     min-height: 44px;
     font-weight: 700;
     color: var(--fg-strong);
-  }
-
-  @media (max-width: 600px) {
-    .archive-list li {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 4px;
-    }
-
-    .archive-meta {
-      justify-content: flex-start;
-    }
   }
 </style>

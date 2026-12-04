@@ -50,7 +50,7 @@ for (const path of [
     await sticky.click();
     await expect(page.locator('#contact')).toBeInViewport();
     await expect(sticky).toHaveClass(/is-hidden/);
-    await expect(page.locator('.case-cta')).toHaveCount(0);
+    await expect(page.locator('.act-case')).toHaveCount(0);
   });
 }
 

@@ -1,17 +1,22 @@
 ---
 /**
- * Reusable case study (plan/COPY.md §2–4): label, title, one-liner, three BIG results, media,
- * LEAD blocks, optional sub-projects, receipts, CTA. Used on the home page (H2, title links to
- * the case page) and on /work/<slug> (H1).
+ * Reusable case study. Scan order, top to bottom:
+ *   chips (what kind of project, team, when) → title → one line → buttons → stack →
+ *   result cards → media bento → highlight cards → (case page: how it works) → receipts.
+ * Used on the home page (H2, title links to the case page, 3 highlight cards) and on
+ * /work/<slug> (H1, every block).
  */
 import type { CollectionEntry } from 'astro:content';
 import { data } from '../../lib/content';
 import { matchReceipt } from '../../lib/receipts';
+import { rich } from '../../lib/rich';
 import Claim from '../content/Claim.astro';
-import BigFigures from '../type/BigFigures.astro';
+import StatCards from '../type/StatCards.astro';
+import CaseActions from './CaseActions.astro';
 import CaseBody from './CaseBody.astro';
 import CaseDeep from './CaseDeep.astro';
 import Receipts from './Receipts.astro';
+import StackChips from './StackChips.astro';
 
 interface Props {
   study: CollectionEntry<'cases'>['data'];
@@ -24,42 +29,70 @@ const site = await data('site', 'site');
 const Title = `h${level}` as const;
 const SubTitle = level === 1 ? 'h2' : 'h3';
 const titleId = `case-${study.slug}-title`;
-const long = study.title.length > 16;
 const href = `/work/${study.slug}`;
+const home = level === 2;
 const results = study.results.map((figure) => ({
   ...figure,
   receipt: matchReceipt(study.slug, figure.facts, study.receipts),
 }));
 /** Two-sentence titles break after the first sentence ("Two solo projects. / One hackathon."). */
 const titleLines = study.title.split(/(?<=\.)\s+/);
+
+/** "Case 01 · Junction 2026 · 48-hour hackathon · Team of 4" → index "01" + chips. */
+const [first = '', ...chips] = study.label.text.split(' · ');
+const index = /^Case\s+(\d+)$/.exec(first)?.[1];
+const chipList = index ? chips : [first, ...chips];
+
+/** The live link's address goes into the browser frame around the first screenshot. */
+const liveHref = study.links.find((l) => l.icon === 'live')?.href;
+const subLive = (links: (typeof study.links)[number][]) =>
+  links.find((l) => l.icon === 'live')?.href;
 ---
 
 <section
   id={`case-${study.slug}`}
-  class:list={['case', 'section', `theme-${study.theme}`]}
+  class:list={['case', 'section', `theme-${study.theme}`, { 'case-home': home }]}
   aria-labelledby={titleId}
 >
   <div class="inner">
-    <Claim as="p" class="label case-label" claim={study.label} />
-    <Title id={titleId} class:list={['case-title', long ? 'h2-long' : 'h2']}>
-      {level === 2 ? (
-        <a href={href}>{titleLines.map((line, i) => (i === 0 ? line : [' ', <br />, line]))}</a>
-      ) : (
-        titleLines.map((line, i) => (i === 0 ? line : [' ', <br />, line]))
-      )}
-    </Title>
-    <Claim as="p" class="oneliner case-oneliner" claim={study.oneliner} />
+    <header class="case-head">
+      <div class="case-meta">
+        {index && (
+          <span class="case-index" data-nofacts="case number on this page">
+            {index}
+          </span>
+        )}
+        <ul class="case-chips" data-facts={study.label.facts.join(' ')}>
+          {chipList.map((chip) => (
+            <li class="label" set:html={rich(chip)} />
+          ))}
+        </ul>
+      </div>
+      <Title id={titleId} class="case-title h2">
+        {home ? (
+          <a href={href}>{titleLines.map((line, i) => (i === 0 ? line : [' ', <br />, line]))}</a>
+        ) : (
+          titleLines.map((line, i) => (i === 0 ? line : [' ', <br />, line]))
+        )}
+      </Title>
+      <Claim as="p" class="oneliner case-oneliner" claim={study.oneliner} />
+      <CaseActions
+        class="case-actions"
+        links={study.links}
+        caseLink={home ? { label: site.caseLink, href, title: study.title } : undefined}
+      />
+      <StackChips class="case-stack" stack={study.stack} />
+    </header>
+
     {/* Case pages: the results are the first thing after the wipe, so they never count up. */}
-    <BigFigures
-      class={level === 1 ? 'case-results motion-static' : 'case-results'}
-      items={results}
-    />
+    <StatCards class={home ? 'case-results' : 'case-results motion-static'} items={results} />
 
     {(study.media.length > 0 || study.blocks.length > 0) && (
       <CaseBody
         media={study.media}
         blocks={study.blocks}
-        links={study.links}
+        limit={home ? 3 : undefined}
+        frameUrl={liveHref}
         slug={study.slug}
         receipts={study.receipts}
       />
@@ -67,12 +100,20 @@ const titleLines = study.title.split(/(?<=\.)\s+/);
 
     {study.subprojects && study.subprojects.length > 0 && (
       <div class="subs">
-        {study.subprojects.map((sub) => (
-          <div class="sub">
-            <SubTitle class="h3 sub-title">{sub.title}</SubTitle>
-            <Claim as="p" class="sub-oneliner" claim={sub.oneliner} />
-            <CaseBody media={sub.media} blocks={sub.blocks} links={sub.links} stacked />
-          </div>
+        {study.subprojects.map((sub, i) => (
+          <article class="sub">
+            <CaseBody media={sub.media} blocks={[]} stacked frameUrl={subLive(sub.links)} />
+            <div class="sub-text">
+              <span class="label sub-kicker" data-nofacts="project number in this case">
+                {`Project ${String.fromCharCode(65 + i)}`}
+              </span>
+              <SubTitle class="h3 sub-title">{sub.title}</SubTitle>
+              <Claim as="p" class="sub-oneliner" claim={sub.oneliner} />
+              <CaseActions class="sub-actions" links={sub.links} />
+              <StackChips stack={sub.stack} />
+              {sub.blocks.length > 0 && <CaseBody media={[]} blocks={sub.blocks} stacked />}
+            </div>
+          </article>
         ))}
       </div>
     )}
@@ -82,43 +123,80 @@ const titleLines = study.title.split(/(?<=\.)\s+/);
     {study.receipts && study.receipts.length > 0 && (
       <Receipts slug={study.slug} receipts={study.receipts} />
     )}
-
-    {/* Case pages end in the Contact section; home links each case to its full page. */}
-    {level === 2 && (
-      <p class="case-cta">
-        <a class="button" href={href}>
-          {site.caseLink}
-          <span class="visually-hidden">: {study.title}</span>
-          <span aria-hidden="true">&nbsp;→</span>
-        </a>
-      </p>
-    )}
   </div>
 </section>
 
 <style>
+  .case .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 3.4vw, 44px);
+  }
+
+  .case-head {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+
+  .case-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .case-index {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 850;
+    font-stretch: 112%;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .case-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-chips li {
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent);
+    font-family: var(--font-label);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--label);
+  }
+
   .case :global(.case-title) {
-    margin: 14px 0 22px;
-    max-width: 14ch;
+    margin: 4px 0 0;
+    max-width: 16ch;
+    font-size: clamp(42px, 7vw, 104px);
     /* A bit more than the 0.9 display leading: descenders ("projects") must not touch the next line. */
     line-height: 0.96;
   }
 
   .case-title a {
+    display: inline-block;
     color: inherit;
     text-decoration: none;
+    text-wrap: inherit;
   }
 
   /* Each word sits in its own clip (mask reveal), so an underline would only show in the
-     gaps; hover dims the title instead, focus gets the ring below. */
+     gaps; hover dims the title instead, focus gets one ring around the whole title. */
   .case-title a:hover {
     opacity: 0.78;
-  }
-
-  /* One ring around the whole multi-line title, not a broken ring per line. */
-  .case-title a {
-    display: inline-block;
-    text-wrap: inherit;
   }
 
   .case-title a:focus-visible {
@@ -127,34 +205,51 @@ const titleLines = study.title.split(/(?<=\.)\s+/);
   }
 
   .case :global(.case-oneliner) {
-    margin: 0 0 48px;
+    max-width: 34ch;
+    font-size: clamp(20px, 2vw, 26px);
   }
 
-  .case :global(.case-results) {
-    margin: 0 0 56px;
+  .case :global(.case-actions) {
+    margin-top: 6px;
   }
 
   .subs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(28px, 5vw, 64px);
+    gap: clamp(16px, 2.4vw, 28px);
+    align-items: start;
   }
 
   .sub {
+    display: grid;
+    gap: 22px;
     min-width: 0;
-    padding-top: 34px;
-    border-top: 1px solid var(--rule);
+    padding: clamp(14px, 1.6vw, 20px);
+    border-radius: 28px;
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+  }
+
+  .sub-text {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: 0 clamp(4px, 1vw, 10px) 8px;
+  }
+
+  .sub-kicker {
+    color: var(--accent);
   }
 
   .sub-title {
-    margin: 0 0 10px;
+    margin: 0;
     text-wrap: balance;
   }
 
   .case :global(.sub-oneliner) {
-    max-width: 32ch;
-    margin: 0 0 22px;
-    font-size: 20px;
+    max-width: 36ch;
+    margin: 0;
+    font-size: 19px;
     line-height: 1.4;
   }
 
@@ -163,19 +258,9 @@ const titleLines = study.title.split(/(?<=\.)\s+/);
     color: var(--accent);
   }
 
-  .case-cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 18px;
-    align-items: center;
-    margin: 64px 0 0;
-    padding-top: 28px;
-    border-top: 1px solid var(--rule);
-  }
-
-  .case-cta .lead {
-    margin: 0;
-    font-size: 22px;
+  .sub-text :global(.case-body) {
+    justify-self: stretch;
+    margin-top: 4px;
   }
 
   @media (max-width: 860px) {

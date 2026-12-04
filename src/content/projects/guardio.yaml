@@ -17,5 +17,6 @@ media:
       alt: Guardio home screen with the kids' safety mini-games.,
     }
 links:
-  - { label: Live, href: 'https://guardioo.netlify.app/#/home', facts: [G2] }
-  - { label: Code, href: 'https://github.com/Ar7ti/Junction-Hackaton', facts: [G3] }
+  - { label: Live, href: 'https://guardioo.netlify.app/#/home', facts: [G2], icon: live }
+  - { label: Code, href: 'https://github.com/Ar7ti/Junction-Hackaton', facts: [G3], icon: code }
+stack: { items: [React, TypeScript, shadcn/ui, Gemini AI], facts: [G3, G5] }

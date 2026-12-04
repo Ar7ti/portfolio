@@ -1,0 +1,165 @@
+---
+/**
+ * Result cards of a case ("Won · Oxylabs challenge"): icon, BIG value, a plain label that says
+ * what the number is, and the receipt behind it. Values count up (motion layer, `.big`).
+ * Each card carries the FACTS.md ids of its figure.
+ */
+import { asOf } from '../../lib/dates';
+import type { IconName } from '../../lib/icons';
+import type { ReceiptRef } from '../../lib/receipts';
+import ReceiptMark from '../receipts/ReceiptMark.astro';
+import Icon from '../ui/Icon.astro';
+
+export interface Stat {
+  value: string;
+  label: string;
+  note?: string | undefined;
+  asOf?: Date | undefined;
+  icon?: IconName | undefined;
+  facts: readonly string[];
+  receipt?: ReceiptRef | undefined;
+}
+
+interface Props {
+  items: readonly Stat[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={['stats', className]}>
+  {items.map((item, i) => (
+    <li class:list={['stat', `stat-${i + 1}`]} data-facts={item.facts.join(' ')}>
+      {item.icon && (
+        <span class="stat-icon">
+          <Icon name={item.icon} size={20} />
+        </span>
+      )}
+      <span class="big">{item.value}</span>
+      <span class="stat-label">
+        {item.label}
+        {item.note && <small class="label">{item.note}</small>}
+        {item.asOf && <small class="label">{asOf(item.asOf)}</small>}
+      </span>
+      {item.receipt && (
+        <span class="stat-receipt">
+          <ReceiptMark receipt={item.receipt} />
+        </span>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stat {
+    --tone: var(--big-1);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'big icon'
+      'label label'
+      'receipt receipt';
+    align-content: start;
+    gap: 6px 12px;
+    min-width: 0;
+    padding: 20px 22px 18px;
+    border-radius: var(--radius-l);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .stat-2 {
+    --tone: var(--big-2);
+  }
+
+  .stat-3 {
+    --tone: var(--big-3);
+  }
+
+  /* A thin bar in the figure's colour along the top edge. */
+  .stat::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--tone);
+    opacity: 0.9;
+  }
+
+  .stat .big {
+    grid-area: big;
+    font-size: clamp(40px, 4.4vw, 60px);
+    color: var(--tone);
+  }
+
+  .stat-icon {
+    grid-area: icon;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--tone) 16%, transparent);
+    color: var(--tone);
+  }
+
+  .stat-label {
+    grid-area: label;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--fg-strong);
+  }
+
+  .stat-label small {
+    display: block;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .stat-receipt {
+    grid-area: receipt;
+    margin-top: 4px;
+  }
+
+  .stat-receipt :global(.receipt-mark) {
+    margin-inline-start: 0;
+  }
+
+  @media (max-width: 860px) {
+    .stats {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'big label icon'
+        'big receipt icon';
+      align-items: center;
+      gap: 2px 16px;
+      padding: 16px 18px;
+    }
+
+    .stat .big {
+      font-size: clamp(34px, 10vw, 44px);
+    }
+
+    .stat-receipt {
+      margin-top: 2px;
+    }
+  }
+</style>

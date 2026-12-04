@@ -6,6 +6,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { factIds, findFactProblems } from './content/facts';
+import { ICON_NAMES } from './lib/icons';
 
 const ids = factIds();
 const factId = z.string().refine((id) => ids.has(id), { message: 'Unknown FACTS.md id' });
@@ -28,6 +29,8 @@ const figure = z.strictObject({
   facts: facts.min(1),
   asOf: z.coerce.date().optional(),
   highlight: z.boolean().optional(),
+  /** Line icon on the stat card (src/lib/icons.ts). */
+  icon: z.enum(ICON_NAMES).optional(),
 });
 
 const lead = z.strictObject({
@@ -42,7 +45,12 @@ const link = z.strictObject({
   label: z.string(),
   href: z.string(),
   facts: facts.optional(),
+  /** Button icon; the first link of a case is its primary (filled) button. */
+  icon: z.enum(ICON_NAMES).optional(),
 });
+
+/** Tech stack chips ("Python · Postgres · …"), sourced like any other claim. */
+const stack = z.strictObject({ items: z.array(z.string()).min(1), facts: facts.min(1) });
 
 const image = z.strictObject({
   /** Path without extension: the files are `<src>-sm.webp`, `-lg.webp`, `-full.webp` (+ .jpg) or `<src>.webp`. */
@@ -51,6 +59,8 @@ const image = z.strictObject({
   caption: claim.optional(),
   size: z.enum(['large', 'small']).optional(),
   href: z.url().optional(),
+  /** Hover badge on a linked image ("Open the app ↗"); without it a linked image gets a play badge. */
+  hrefLabel: z.string().optional(),
   facts: facts.optional(),
 });
 
@@ -157,6 +167,7 @@ const caseBody = {
   media: z.array(z.union([image, short, video])),
   blocks: z.array(lead),
   links: z.array(link),
+  stack: stack.optional(),
 };
 
 const cases = defineCollection({
@@ -227,6 +238,7 @@ const projects = defineCollection({
       blocks: z.array(lead).optional(),
       media: z.array(image).optional(),
       links: z.array(link),
+      stack: stack.optional(),
     }),
   ),
 });
@@ -246,6 +258,10 @@ const hackathons = defineCollection({
           team: z.string(),
           result: z.string().optional(),
           highlight: z.boolean().optional(),
+          /** Where the project is shown on this site (a case or card anchor). */
+          href: z.string().optional(),
+          /** Screenshot peeking into the card (path without extension, `<src>.webp`). */
+          thumb: z.string().startsWith('/media/').optional(),
           facts: facts.min(1),
         }),
       ),

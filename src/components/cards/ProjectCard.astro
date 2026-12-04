@@ -1,14 +1,19 @@
 ---
 /**
- * One card in the "More work" grid (plan/COPY.md §6), rendered from a src/content/projects entry.
- * Media first and edge to edge (a screenshot, or the three Short covers), then the text with
- * room to breathe. No outlines, a soft shadow, a calm hover. "Now building" is a tinted card.
+ * One card in the "More work" bento (plan/COPY.md §6), rendered from a src/content/projects entry.
+ * Three looks, picked from the data:
+ *  - covers (YouTube): a wide dark card, the three Short covers fanned out next to the big figure;
+ *  - shot (a web app): the screenshot in a browser frame that opens the live app;
+ *  - now building: a bright card with a live "in progress" bar and what comes next.
  */
 import type { CollectionEntry } from 'astro:content';
 import { fillAsOf } from '../../lib/dates';
+import { rich } from '../../lib/rich';
 import Claim from '../content/Claim.astro';
 import BigFigures from '../type/BigFigures.astro';
-import Lead from '../type/Lead.astro';
+import CaseActions from '../case/CaseActions.astro';
+import StackChips from '../case/StackChips.astro';
+import Icon from '../ui/Icon.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>['data'];
@@ -20,11 +25,22 @@ const media = project.media ?? [];
 const covers = media.length > 1 ? media : [];
 const shot = media.length === 1 ? media[0] : undefined;
 const nowBuilding = project.status === 'in-progress';
+const live = project.links[0];
+const host = live && /^https?:/.test(live.href) ? new URL(live.href).host : undefined;
+const kind = covers.length > 0 ? 'wide' : shot ? 'shot' : 'plain';
 ---
 
-<article class:list={['card', { now: nowBuilding }]}>
+<article class:list={['card', `card-${kind}`, { now: nowBuilding }]}>
   {shot && (
-    <div class="card-media shot">
+    <a class="card-media shot" href={live?.href ?? '#more'} tabindex="-1" aria-hidden="true">
+      <span class="browser-bar" aria-hidden="true">
+        <span class="dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        {host && <span class="addr label">{host}</span>}
+      </span>
       <img
         src={`${shot.src}.webp`}
         width="1440"
@@ -33,7 +49,13 @@ const nowBuilding = project.status === 'in-progress';
         loading="lazy"
         decoding="async"
       />
-    </div>
+      {live && (
+        <span class="open-badge" aria-hidden="true">
+          Open the site
+          <Icon name="external" size={14} />
+        </span>
+      )}
+    </a>
   )}
   {covers.length > 0 && (
     <ul class="card-media covers">
@@ -49,6 +71,9 @@ const nowBuilding = project.status === 'in-progress';
                 loading="lazy"
                 decoding="async"
               />
+              <span class="cover-play" aria-hidden="true">
+                <Icon name="play" size={16} />
+              </span>
               {cover.caption && <Claim as="figcaption" class="cover-views" claim={cover.caption} />}
             </figure>
           </a>
@@ -56,9 +81,24 @@ const nowBuilding = project.status === 'in-progress';
       ))}
     </ul>
   )}
+  {nowBuilding && (
+    <span class="now-mark" aria-hidden="true">
+      <Icon name="gamepad" size={260} />
+    </span>
+  )}
+  {nowBuilding && (
+    <div class="now-art" aria-hidden="true">
+      <span class="now-icon">
+        <Icon name="gamepad" size={40} />
+      </span>
+      <span class="now-bar">
+        <i />
+      </span>
+    </div>
+  )}
 
   <div class="card-body">
-    <Claim as="p" class="label" claim={label} />
+    <Claim as="p" class="label card-label" claim={label} />
     <h3 class="card-title">{project.title}</h3>
 
     {project.big && <BigFigures class="card-big" items={[project.big]} />}
@@ -68,24 +108,25 @@ const nowBuilding = project.status === 'in-progress';
       <Claim as="p" class="card-text" claim={claim} />
     ))}
     {project.blocks?.map((block) => (
-      <Lead block={block} />
+      <p class="card-next" data-facts={block.facts?.length ? block.facts.join(' ') : undefined}>
+        <span class="next-icon">
+          <Icon name="arrow" size={16} />
+        </span>
+        <span>
+          <b>{block.lead.replace(/\.$/, '')}:</b> <Fragment set:html={rich(block.text)} />
+        </span>
+      </p>
     ))}
 
-    {project.links.length > 0 && (
-      <p class="pills">
-        {project.links.map((link) => (
-          <a class="pill" href={link.href} data-facts={link.facts?.join(' ')}>
-            {link.label}
-          </a>
-        ))}
-      </p>
-    )}
+    <StackChips stack={project.stack} />
+    <CaseActions class="card-actions" links={project.links} />
   </div>
 </article>
 
 <style>
   .card {
     --card-ease: var(--ease-spring, ease-out);
+    position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -104,107 +145,28 @@ const nowBuilding = project.status === 'in-progress';
         box-shadow 0.6s var(--card-ease);
     }
 
-    /* Lift on hover (real hover only, so it never sticks after a tap) and on keyboard focus. */
     @media (hover: hover) {
       .card:hover {
         translate: 0 -6px;
         box-shadow:
           0 1px 2px rgb(14 59 87 / 0.06),
-          0 36px 64px -32px rgb(14 59 87 / 0.45);
+          0 40px 70px -34px rgb(14 59 87 / 0.5);
       }
     }
 
-    .card:focus-within {
-      translate: 0 -6px;
-      box-shadow:
-        0 1px 2px rgb(14 59 87 / 0.06),
-        0 36px 64px -32px rgb(14 59 87 / 0.45);
-    }
-
-    .card-media img {
-      transition: scale 0.8s var(--card-ease);
-    }
-
-    .card:focus-within .card-media img {
-      scale: 1.03;
+    .card-media img,
+    .covers figure {
+      transition:
+        scale 0.8s var(--card-ease),
+        rotate 0.8s var(--card-ease),
+        translate 0.8s var(--card-ease);
     }
 
     @media (hover: hover) {
-      .card:hover .card-media img {
+      .card:hover .shot img {
         scale: 1.03;
       }
     }
-  }
-
-  .card.now {
-    background: linear-gradient(160deg, #fff 0%, #eef6e0 100%);
-  }
-
-  .card-media {
-    margin: 0;
-    overflow: hidden;
-  }
-
-  .card-media.shot {
-    aspect-ratio: 16 / 10;
-    background: var(--c-sky);
-  }
-
-  .card-media.shot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .covers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    padding: 6px 6px 0;
-    list-style: none;
-  }
-
-  .covers a {
-    display: block;
-    text-decoration: none;
-  }
-
-  .covers figure {
-    position: relative;
-    margin: 0;
-    overflow: hidden;
-    border-radius: 22px 22px 8px 8px;
-  }
-
-  .covers li:nth-child(2) figure {
-    border-radius: 8px 8px 8px 8px;
-  }
-
-  .covers li:first-child figure {
-    border-radius: 22px 8px 8px 8px;
-  }
-
-  .covers li:last-child figure {
-    border-radius: 8px 22px 8px 8px;
-  }
-
-  .covers img {
-    width: 100%;
-    aspect-ratio: 9 / 14;
-    object-fit: cover;
-  }
-
-  /* View count sits on the cover, on a dark fade so it always reads. */
-  .card :global(.cover-views) {
-    position: absolute;
-    inset: auto 0 0;
-    padding: 28px 10px 8px;
-    background: linear-gradient(transparent, rgb(9 7 9 / 0.75));
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 900;
-    color: #fff;
   }
 
   .card-body {
@@ -221,19 +183,244 @@ const nowBuilding = project.status === 'in-progress';
 
   .card-title {
     font-family: var(--font-display);
-    font-size: clamp(26px, 2.4vw, 32px);
+    font-size: clamp(28px, 2.6vw, 38px);
     font-weight: 850;
     font-stretch: 110%;
-    line-height: 1.05;
+    line-height: 1.02;
     color: var(--fg-strong);
     overflow-wrap: normal;
     text-wrap: balance;
   }
 
+  .card :global(.card-text) {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--fg-body);
+  }
+
+  .card :global(.card-text b) {
+    font-weight: 800;
+    color: var(--fg-strong);
+  }
+
+  .card :global(.card-actions) {
+    margin-top: auto !important;
+    padding-top: 6px;
+  }
+
+  /* ── Shot: browser frame, clickable ─────────────────────────────── */
+  .shot {
+    position: relative;
+    display: block;
+    margin: 14px 14px 0;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #1b1d22;
+    box-shadow: 0 20px 40px -26px rgb(14 59 87 / 0.7);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .browser-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 30px;
+    padding: 0 12px;
+    background: #24272e;
+  }
+
+  .dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+
+  .dots i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .dots i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .addr {
+    flex: 1;
+    max-width: 260px;
+    margin: 0 auto;
+    padding: 2px 10px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.07);
+    color: rgb(255 255 255 / 0.62);
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    text-align: center;
+    text-transform: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shot img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .open-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+    background: rgb(9 7 9 / 0.72);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background-color 0.3s;
+  }
+
+  .shot:hover .open-badge {
+    background: var(--c-deep);
+  }
+
+  /* ── Wide: the YouTube card, dark with magenta glow ─────────────── */
+  .card-wide {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    background:
+      radial-gradient(120% 90% at 0% 100%, rgb(207 38 114 / 0.35), transparent 60%),
+      radial-gradient(80% 80% at 100% 0%, rgb(136 35 181 / 0.35), transparent 60%), #120b14;
+    color: var(--c-night-fg);
+    --fg-strong: #fff;
+    --fg-body: var(--c-night-body);
+    --label: var(--c-soft);
+    --button-bg: #d10b43;
+    --button-fg: #fff;
+    --chip-bg: rgb(255 255 255 / 0.1);
+    --focus: var(--c-signal);
+  }
+
+  .covers {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    padding: 36px 20px 36px 28px;
+    list-style: none;
+  }
+
+  .covers li {
+    width: 32%;
+    max-width: 190px;
+    margin-inline: -2%;
+  }
+
+  .covers a {
+    display: block;
+    text-decoration: none;
+  }
+
+  .covers figure {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.15),
+      0 30px 50px -20px rgb(0 0 0 / 0.8);
+  }
+
+  .covers li:nth-child(1) figure {
+    rotate: -7deg;
+    translate: 0 14px;
+  }
+
+  .covers li:nth-child(2) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .covers li:nth-child(3) figure {
+    rotate: 7deg;
+    translate: 0 14px;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .covers:hover li:nth-child(1) figure {
+      rotate: -10deg;
+      translate: -14px 8px;
+    }
+
+    .covers:hover li:nth-child(3) figure {
+      rotate: 10deg;
+      translate: 14px 8px;
+    }
+
+    .covers li:nth-child(2):hover figure,
+    .covers li:hover figure {
+      scale: 1.04;
+    }
+  }
+
+  .covers img {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+  }
+
+  .cover-play {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.9);
+    color: #120b14;
+  }
+
+  /* View count sits on the cover, on a dark fade so it always reads. */
+  .card :global(.cover-views) {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 30px 12px 10px;
+    background: linear-gradient(transparent, rgb(9 7 9 / 0.85));
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .card-wide .card-body {
+    padding: clamp(26px, 3.4vw, 48px);
+  }
+
+  .card-wide .card-title {
+    font-size: clamp(32px, 3.6vw, 52px);
+  }
+
   /* "2.6M views" on one line: figure and label side by side at every width. */
   .card :global(.card-big) {
     display: block;
-    --big-1: var(--c-magenta);
+    --big-1: #ff4d7e;
   }
 
   .card :global(.card-big li) {
@@ -243,60 +430,140 @@ const nowBuilding = project.status === 'in-progress';
   }
 
   .card :global(.card-big .big) {
-    font-size: clamp(48px, 5vw, 64px);
+    font-size: clamp(56px, 6.4vw, 96px);
+    text-shadow: 0 0 40px rgb(255 42 95 / 0.45);
   }
 
   .card :global(.card-big .big-label) {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(20px, 2.1vw, 27px);
+    font-size: clamp(20px, 2.1vw, 30px);
     font-weight: 900;
     font-stretch: 118%;
-    color: var(--c-magenta);
+    color: #ff4d7e;
     white-space: nowrap;
   }
 
   .card :global(.card-row) {
-    font-size: 17px;
+    align-self: flex-start;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.1);
+    font-size: 15px;
     font-weight: 700;
+    color: #fff;
   }
 
-  .card :global(.card-text),
-  .card :global(.lead-block) {
-    font-size: 17px;
-    line-height: 1.5;
+  /* ── Now building ───────────────────────────────────────────────── */
+  .card.now {
+    background:
+      radial-gradient(90% 70% at 100% 0%, rgb(200 245 96 / 0.6), transparent 60%),
+      linear-gradient(165deg, #fbfff0 0%, #eef8d6 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(120 160 30 / 0.35),
+      0 24px 48px -32px rgb(60 90 10 / 0.5);
+  }
+
+  /* Big faint controller in the corner, so the card isn't an empty box. */
+  .now-mark {
+    position: absolute;
+    right: -40px;
+    bottom: -50px;
+    color: rgb(63 90 18 / 0.12);
+    rotate: -14deg;
+    pointer-events: none;
+  }
+
+  .now-mark :global(svg) {
+    stroke-width: 1.4;
+  }
+
+  .now-art {
+    display: grid;
+    gap: 18px;
+    padding: 28px 28px 0;
+  }
+
+  .now-icon {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+    background: #1c2a0a;
+    color: var(--c-hl);
+    box-shadow: 0 16px 30px -14px rgb(28 42 10 / 0.8);
+  }
+
+  /* An indeterminate "building" bar. */
+  .now-bar {
+    position: relative;
+    display: block;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: rgb(28 42 10 / 0.12);
+  }
+
+  .now-bar i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 62%;
+    border-radius: 8px;
+    background: repeating-linear-gradient(-45deg, #1c2a0a 0 10px, #3f5a12 10px 20px);
+    background-size: 28px 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .now-bar i {
+      animation: build 1.2s linear infinite;
+    }
+
+    @keyframes build {
+      to {
+        background-position: 28px 0;
+      }
+    }
+  }
+
+  .now .card-label {
+    color: #3f5a12;
+  }
+
+  .card-next {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.7);
+    font-size: 16px;
+    line-height: 1.45;
     color: var(--fg-body);
   }
 
-  .card :global(.lead-block .lead) {
-    display: inline;
-    margin-right: 0.3em;
-    font-size: inherit;
-  }
-
-  .pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: auto !important;
-    padding-top: 6px;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 8px 18px;
-    border-radius: var(--radius-pill);
-    background: var(--c-sky);
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
+  .card-next b {
     color: var(--fg-strong);
   }
 
-  .pill:hover {
-    background: var(--c-deep);
-    color: var(--c-foam);
+  .next-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #1c2a0a;
+    color: var(--c-hl);
+  }
+
+  @media (max-width: 860px) {
+    .card-wide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .covers {
+      padding: 28px 24px 8px;
+    }
   }
 </style>
