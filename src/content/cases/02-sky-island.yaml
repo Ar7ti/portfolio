@@ -8,9 +8,12 @@ oneliner:
   text: A co-op tower defense on Roblox. **Up to 4 players** hold a floating island against **15 waves** and a boss.
   facts: [ST5, ST6]
 results:
-  - { value: Live, label: 'on Roblox, created 25 Oct 2026', facts: [ST1, ST2] }
-  - { value: '223', label: 'commits, all mine', facts: [ST10], asOf: 2026-11-18 }
-  - { value: '1.1', label: 'Ember Update: new map, new season', facts: [ST7] }
+  - { value: Live, label: 'on Roblox since 25 Oct 2026', facts: [ST1, ST2], icon: rocket }
+  - { value: '223', label: 'commits, all mine', facts: [ST10], asOf: 2026-11-18, icon: commit }
+  - { value: '1.1', label: 'Ember Update: new map, new season', facts: [ST7], icon: sparkles }
+stack:
+  items: [Luau, React-lua, Rojo, Python]
+  facts: [ST11, ST12]
 media:
   # Real gameplay (#40): a Roblox Studio playtest, the game's own towers against a wave and the
   # Colossus. Muted loop, plays only on screen, nothing loads before (preload=none).
@@ -22,6 +25,8 @@ media:
     facts: [ST18]
   - src: /media/projects/sky-island-all-clear
     alt: The ALL CLEAR screen after the last wave.
+    href: 'https://www.roblox.com/games/86140743290043/Sky-Island-Tower-Defense'
+    hrefLabel: Play
     caption: { text: ALL CLEAR }
     size: small
   - kind: short
@@ -49,8 +54,20 @@ links:
       label: Play on Roblox,
       href: 'https://www.roblox.com/games/86140743290043/Sky-Island-Tower-Defense',
       facts: [ST1],
+      icon: play,
     }
-  - { label: Read the code, href: 'https://github.com/Ar7ti/sky-island-td-showcase', facts: [ST12] }
+  - {
+      label: Read the code,
+      href: 'https://github.com/Ar7ti/sky-island-td-showcase',
+      facts: [ST12],
+      icon: code,
+    }
+  - {
+      label: Watch the Short,
+      href: 'https://www.youtube.com/watch?v=A1qP2T8bpHE',
+      facts: [ST13],
+      icon: youtube,
+    }
 deep:
   heading: How a match runs
   flow:

@@ -8,19 +8,26 @@ oneliner:
   text: Paste a meme or post. See where it started, and whether its spread is **real or coordinated**.
   facts: [SC1]
 results:
-  - { value: Won, label: Oxylabs challenge, facts: [H3] }
-  - { value: 3rd, label: Hostinger challenge, facts: [H4] }
-  - { value: 3–4×, label: 'faster detection passes, same output', facts: [SC6] }
+  - { value: Won, label: Oxylabs challenge, facts: [H3], icon: trophy }
+  - { value: 3rd, label: Hostinger challenge, facts: [H4], icon: medal }
+  - { value: 3–4×, label: 'faster detection, my commit', facts: [SC6], icon: bolt }
+stack:
+  items: [Python, Postgres, Bluesky Jetstream, Gemini, Nemotron, Oxylabs API]
+  facts: [SC3, SC5, SC11]
 media:
   - src: /media/projects/shill-or-chill-app
     alt: The Shill or Chill start page, a search box saying "Drop a meme or paste a link" over a dark classical painting, with "Spreading now" memes below.
     facts: [SC1, SC2]
+    href: 'https://noise-radar.srv2159172.hstgr.cloud'
+    hrefLabel: Open the app
     caption:
       { text: 'The live app (team product) · noise-radar.srv2159172.hstgr.cloud', facts: [SC2] }
     size: large
   - src: /media/junction-2026/01-team-gemini-4-brain-cells
     alt: The four members of Team Gemini 4 Brain Cells standing in front of the Junction 2026 stage.
     facts: [H1, H2, M1, M2]
+    href: 'https://www.linkedin.com/posts/kirill-jegosin-807199412_junction2026-hackathon-hostinger-share-7527845887637856257-TrMY/'
+    hrefLabel: LinkedIn post
     caption: { text: Team Gemini 4 Brain Cells · Junction 2026, facts: [M1, M2] }
     size: small
 blocks:
@@ -70,7 +77,19 @@ receipts:
     text: github.com/JustinasLa/gemini-4-braincells
     href: 'https://github.com/JustinasLa/gemini-4-braincells'
     facts: [H2]
-links: []
+links:
+  - {
+      label: Open the app,
+      href: 'https://noise-radar.srv2159172.hstgr.cloud',
+      facts: [SC2],
+      icon: live,
+    }
+  - {
+      label: Code,
+      href: 'https://github.com/JustinasLa/gemini-4-braincells',
+      facts: [H2],
+      icon: code,
+    }
 deep:
   heading: How the detector works
   flow:

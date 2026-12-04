@@ -8,9 +8,14 @@ oneliner:
   text: 'At Junction X Turku I built **two products alone**: one for ocean investors, one for big life decisions.'
   facts: [H8]
 results:
-  - { value: '2', label: 'solo projects, one hackathon', facts: [H8] }
-  - { value: '2', label: "partner challenges: A'Pelago / Redstone and If", facts: [H8, H9, LS2] }
-  - { value: '36', label: tests in Ocean Radar, facts: [OR4] }
+  - { value: '2', label: 'products, built solo', facts: [H8], icon: user }
+  - {
+      value: '2',
+      label: "partner challenges: A'Pelago / Redstone and If",
+      facts: [H8, H9, LS2],
+      icon: target,
+    }
+  - { value: '36', label: automated tests in Ocean Radar, facts: [OR4], icon: flask }
 media: []
 blocks: []
 links: []
@@ -20,6 +25,8 @@ subprojects:
       - src: /media/projects/ocean-radar-hero
         alt: Ocean Opportunity Radar workspace with a startup's claims and their sources.
         size: large
+        href: 'https://ocean-opportunity-radar.kirills-portfolio.workers.dev/'
+        hrefLabel: Open the demo
     oneliner:
       {
         text: Helps ocean funds decide the next step with a startup. **Every answer has a source.**,
@@ -37,13 +44,24 @@ subprojects:
           label: Live demo,
           href: 'https://ocean-opportunity-radar.kirills-portfolio.workers.dev/',
           facts: [OR2],
+          icon: live,
         }
-      - { label: Code, href: 'https://github.com/Ar7ti/Ocean-Opportunity-Radar', facts: [OR5] }
+      - {
+          label: Code,
+          href: 'https://github.com/Ar7ti/Ocean-Opportunity-Radar',
+          facts: [OR5],
+          icon: code,
+        }
+    stack:
+      items: [React, TypeScript, TanStack Start, OpenAI API, Cloudflare Workers]
+      facts: [OR3]
   - title: Life Simulator
     media:
       - src: /media/projects/life-simulator-demo
         alt: Life Simulator demo showing a plan with a budget and tasks.
         size: large
+        href: 'https://ar7ti.github.io/life-simulator-demo/'
+        hrefLabel: Open the demo
       - src: /media/projects/life-simulator-video
         alt: 'Play the Life Simulator demo video on YouTube.'
         href: 'https://www.youtube.com/watch?v=1SZf0ZxGyEs'
@@ -59,8 +77,21 @@ subprojects:
         text: Backend with OpenAI, frontend and Playwright tests. **Closed now**; the demo runs on example data.
         facts: [LS4, LS5]
     links:
-      - { label: Demo, href: 'https://ar7ti.github.io/life-simulator-demo/', facts: [LS3] }
-      - { label: Video, href: 'https://www.youtube.com/watch?v=1SZf0ZxGyEs', facts: [LS7] }
+      - {
+          label: Demo,
+          href: 'https://ar7ti.github.io/life-simulator-demo/',
+          facts: [LS3],
+          icon: live,
+        }
+      - {
+          label: Video,
+          href: 'https://www.youtube.com/watch?v=1SZf0ZxGyEs',
+          facts: [LS7],
+          icon: youtube,
+        }
+    stack:
+      items: [React, TypeScript, Fastify, OpenAI API, Playwright]
+      facts: [LS4]
 deep:
   heading: How Ocean Radar decides
   flow:

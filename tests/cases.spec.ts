@@ -91,7 +91,7 @@ test('case 03: two solo sub-projects with media and links, a video, no "Next tim
   await expect(subs.locator('h3')).toHaveText(['Ocean Opportunity Radar', 'Life Simulator']);
   for (const i of [0, 1]) {
     await expect(subs.nth(i).locator('figure img').first()).toBeVisible();
-    await expect(subs.nth(i).locator('.pill')).toHaveCount(2);
+    await expect(subs.nth(i).locator('.sub-actions .act')).toHaveCount(2);
   }
   await expect(subs.nth(1).locator('a.fig-link')).toHaveAttribute('href', /youtube\.com\/watch/);
   await expect(section).not.toContainText('Next time.');
@@ -115,17 +115,21 @@ test('case 02: gameplay video slot (poster until the loop lands), Short, play + 
     'href',
     /youtube\.com\/watch/,
   );
-  await expect(section.locator('.blocks .pill')).toHaveText(['Play on Roblox', 'Read the code']);
+  await expect(section.locator('.case-actions .act:not(.act-case) span:not(.act-out)')).toHaveText([
+    'Play on Roblox',
+    'Read the code',
+    'Watch the Short',
+  ]);
 });
 
 test('home cases end in a link to the full case; case pages end in Contact', async ({ page }) => {
   await page.goto('/');
   for (const slug of ['shill-or-chill', 'junction-x-turku', 'sky-island-tower-defense']) {
-    const cta = page.locator(`#case-${slug} .case-cta a`);
+    const cta = page.locator(`#case-${slug} .case-actions .act-case`);
     await expect(cta).toHaveAttribute('href', `/work/${slug}`);
   }
   await page.goto('/work/shill-or-chill');
-  await expect(page.locator('.case-cta')).toHaveCount(0);
+  await expect(page.locator('.act-case')).toHaveCount(0);
   await expect(page.locator('#contact a[href^="mailto:"]').first()).toBeVisible();
 });
 

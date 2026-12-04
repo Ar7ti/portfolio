@@ -44,9 +44,16 @@ site:
           label: 'Oxylabs challenge · Junction 2026 · AI meme tracker',
           facts: [H3, SC1, SC3],
           highlight: true,
+          icon: trophy,
         }
-      - { value: '223', label: commits · solo Roblox game, facts: [ST10, ST9], asOf: 2026-11-18 }
-      - { value: 2.6M, label: views · Roblox Shorts, facts: [YT2], asOf: 2026-11-19 }
+      - {
+          value: '223',
+          label: commits · solo Roblox game,
+          facts: [ST10, ST9],
+          asOf: 2026-11-18,
+          icon: commit,
+        }
+      - { value: 2.6M, label: views · Roblox Shorts, facts: [YT2], asOf: 2026-11-19, icon: youtube }
     contacts: [email, linkedin, github, cv]
 
   contact:

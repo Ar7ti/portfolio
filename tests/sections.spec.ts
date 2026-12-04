@@ -46,7 +46,7 @@ test.describe('more work cards', () => {
 
     const guardio = cards.nth(1);
     await expect(guardio.locator('.card-media.shot img')).toHaveAttribute('alt', /.+/);
-    await expect(guardio.getByRole('link')).toHaveText(['Live', 'Code']);
+    await expect(guardio.getByRole('link')).toHaveText([/^Live/, /^Code/]);
 
     const now = cards.nth(2);
     await expect(now).toHaveClass(/\bnow\b/);

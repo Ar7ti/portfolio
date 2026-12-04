@@ -1,12 +1,14 @@
 ---
 /**
- * Hackathons strip (plan/COPY.md §5): the night section opens here.
- * Photo 04 sits behind the text as a real image (responsive, lazy) under a dark scrim.
+ * Hackathons (plan/COPY.md §5): a bento of the three events. The win (Junction 2026) is the
+ * big card with the Junction photo filling it; the other two are glass cards. Every card says
+ * when, team size, the project and links to where the project is shown on this page.
  * All copy and numbers come from src/content/hackathons.yaml.
  */
 import { data } from '../../lib/content';
 import { rich } from '../../lib/rich';
 import Claim from '../content/Claim.astro';
+import Icon from '../ui/Icon.astro';
 
 const strip = await data('hackathons', 'strip');
 const { photo } = strip;
@@ -15,41 +17,79 @@ const srcset = [
   `${photo.src}-lg.webp 1600w`,
   `${photo.src}-full.webp 2400w`,
 ].join(', ');
+/** The win first (the big card), then the rest, newest first. */
+const newest = [...strip.rows].reverse();
+const ordered = [...newest.filter((r) => r.highlight), ...newest.filter((r) => !r.highlight)];
 ---
 
 <section id="hackathons" class="strip section theme-night" aria-labelledby="hackathons-title">
-  <img
-    class="strip-photo"
-    src={`${photo.src}-lg.webp`}
-    srcset={srcset}
-    sizes="100vw"
-    width="1600"
-    height="1066"
-    alt={photo.alt}
-    loading="lazy"
-    decoding="async"
-  />
   <div class="inner">
-    <Claim as="div" class="label" claim={strip.label} />
-    <Claim as="h2" id="hackathons-title" class="h2-sec strip-title" claim={strip.title} />
+    <header class="strip-head">
+      <Claim as="div" class="label" claim={strip.label} />
+      <Claim as="h2" id="hackathons-title" class="h2-sec strip-title" claim={strip.title} />
+    </header>
     <ul class="events">
-      {strip.rows.map((row) => (
+      {ordered.map((row) => (
         <li class:list={['event', { win: row.highlight }]} data-facts={row.facts.join(' ')}>
-          <div class="label">{`${row.month} · ${row.team}`}</div>
-          <h3 class="event-name">{row.event}</h3>
-          <p class="event-project">
-            {row.project}
+          {row.highlight && (
+            <img
+              class="strip-photo"
+              src={`${photo.src}-lg.webp`}
+              srcset={srcset}
+              sizes="(max-width: 860px) 100vw, 720px"
+              width="1600"
+              height="1066"
+              alt={photo.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          {row.thumb && (
+            <img
+              class="event-thumb"
+              src={`${row.thumb}.webp`}
+              width="1440"
+              height="900"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <div class="event-body">
+            <p class="event-meta">
+              <span class="tag label">
+                <Icon name="calendar" size={14} />
+                {row.month}
+              </span>
+              <span class="tag label">
+                <Icon name={/solo/i.test(row.team) ? 'user' : 'users'} size={14} />
+                {row.team}
+              </span>
+            </p>
+            <h3 class="event-name">{row.event}</h3>
+            <p class="event-project">
+              {row.href ? (
+                <a href={row.href}>
+                  {row.project}
+                  <Icon name="arrow" size={16} />
+                </a>
+              ) : (
+                row.project
+              )}
+            </p>
             {row.result && (
-              <>
-                {' · '}
+              <p class="event-result">
+                <Icon name="trophy" size={18} />
                 <b set:html={rich(row.result)} />
-              </>
+              </p>
             )}
-          </p>
+            {row.highlight && photo.caption && (
+              <Claim as="p" class="label credit" claim={photo.caption} />
+            )}
+          </div>
         </li>
       ))}
     </ul>
-    {photo.caption && <Claim as="p" class="label credit" claim={photo.caption} />}
   </div>
 </section>
 
@@ -57,11 +97,52 @@ const srcset = [
   .strip {
     position: relative;
     isolation: isolate;
+  }
+
+  .strip-head {
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+
+  .strip :global(.strip-title) {
+    max-width: 12em;
+    margin: 14px 0 0;
+  }
+
+  /* Bento: the win is a tall card on the left, the other two stack on the right. */
+  .events {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-auto-rows: minmax(220px, auto);
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .event {
+    min-height: 290px;
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: flex-end;
-    min-height: 80vh;
-    min-height: 80svh;
+    min-width: 0;
     overflow: hidden;
+    border-radius: 28px;
+    background: rgb(20 14 26 / 0.62);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      0 30px 60px -30px rgb(0 0 0 / 0.7);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  .event.win {
+    grid-row: span 2;
+    min-height: clamp(420px, 44vw, 600px);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(200 245 96 / 0.55),
+      0 0 80px -20px rgb(200 245 96 / 0.35),
+      0 30px 60px -30px rgb(0 0 0 / 0.7);
   }
 
   .strip-photo {
@@ -71,118 +152,154 @@ const srcset = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 60% center;
+    object-position: 55% 40%;
   }
 
-  /* Dark scrim on the text side: left on wide screens, bottom on phones. */
-  .strip::before {
+  @media (prefers-reduced-motion: no-preference) {
+    .strip-photo {
+      transition: scale 1.2s var(--ease-spring, ease-out);
+    }
+
+    .event.win:hover .strip-photo {
+      scale: 1.04;
+    }
+  }
+
+  /* Text sits on a dark fade at the bottom of the photo. */
+  .event.win::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, rgb(9 7 9 / 0.92), rgb(9 7 9 / 0.62) 60%, rgb(9 7 9 / 0.3));
+    background: linear-gradient(
+      180deg,
+      rgb(9 7 9 / 0) 25%,
+      rgb(9 7 9 / 0.55) 55%,
+      rgb(9 7 9 / 0.94) 100%
+    );
   }
 
-  .strip .inner {
-    width: 100%;
-    min-width: 0;
+  /* A screenshot of the project peeking in from the top right corner. */
+  .event-thumb {
+    position: absolute;
+    top: 18px;
+    right: -28px;
+    z-index: -1;
+    width: 46%;
+    height: auto;
+    border-radius: 12px;
+    rotate: -6deg;
+    box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.8);
+    opacity: 0.85;
+    -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 40%, transparent 100%);
   }
 
-  .strip :global(.strip-title) {
-    max-width: 11em;
-    margin: 14px 0 34px;
+  @media (prefers-reduced-motion: no-preference) {
+    .event-thumb {
+      transition:
+        rotate 0.8s var(--ease-spring, ease-out),
+        translate 0.8s var(--ease-spring, ease-out);
+    }
+
+    .event:hover .event-thumb {
+      rotate: -3deg;
+      translate: -8px 4px;
+    }
   }
 
-  .events {
+  .event-body {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    max-width: 980px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    gap: 10px;
+    justify-items: start;
+    width: 100%;
+    padding: clamp(20px, 2.4vw, 32px);
   }
 
-  .event {
-    min-width: 0;
-    padding-top: 12px;
-    border-top: 2px solid rgb(255 255 255 / 0.25);
+  .event-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.1);
+    font-family: var(--font-label);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-night-fg);
   }
 
   .event-name {
-    margin: 6px 0 4px;
+    margin: 4px 0 0;
     font-family: var(--font-display);
-    font-size: 21px;
+    font-size: clamp(26px, 2.6vw, 36px);
     font-weight: 850;
     font-stretch: 110%;
-    line-height: 1.1;
-    color: var(--fg-strong);
+    line-height: 1.02;
+    color: #fff;
     overflow-wrap: normal;
+  }
+
+  .win .event-name {
+    font-size: clamp(34px, 4.4vw, 64px);
   }
 
   .event-project {
     margin: 0;
-    font-size: var(--size-small);
-    line-height: 1.4;
-    color: var(--fg-body);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--c-night-body);
   }
 
-  .event.win {
-    border-top-color: var(--c-hl);
+  .event-project a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1.5px solid rgb(255 255 255 / 0.3);
   }
 
-  .event.win .event-project b {
+  .event-project a:hover {
+    border-bottom-color: currentColor;
+  }
+
+  .event-result {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 0;
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--c-hl);
+    color: #141a05;
+  }
+
+  .event-result b {
+    font-size: 17px;
     font-weight: 800;
-    color: var(--c-hl);
   }
 
   .strip :global(.credit) {
-    margin: 28px 0 0;
+    margin: 4px 0 0;
+    font-size: 10.5px;
+    opacity: 0.8;
   }
 
-  /* Live sea, wide screens: the night sea runs behind the whole section; the photo becomes a card
-     on the right with margins, so the neon sea is seen around it (not covered by it). */
+  /* Live sea on wide screens: the section is transparent so the neon sea shows between cards. */
   @media (min-width: 861px) {
     :global(html.sea-live) .strip {
       background: transparent;
-      min-height: 100vh;
-      min-height: 100svh;
-    }
-
-    :global(html.sea-live) .strip-photo {
-      /* Bottom right, compact: the island and its lighthouse stay visible above it. */
-      inset: auto var(--gutter) 6vh auto;
-      width: min(27vw, 520px);
-      aspect-ratio: 3 / 2;
-      height: auto;
-      border-radius: 22px;
-      box-shadow:
-        0 30px 80px rgb(0 0 0 / 0.55),
-        0 0 0 1px rgb(255 255 255 / 0.12);
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-
-    :global(html.sea-live) .strip::before {
-      background: linear-gradient(
-        90deg,
-        rgb(9 7 9 / 0.78),
-        rgb(9 7 9 / 0.5) 40%,
-        rgb(9 7 9 / 0) 58%
-      );
-    }
-
-    /* The text column ends before the card. */
-    :global(html.sea-live) .strip .events {
-      max-width: 46%;
-    }
-
-    :global(html.sea-live) .strip :global(.strip-title) {
-      max-width: 68%;
-    }
-
-    :global(html.sea-live) .strip :global(.strip-title) {
-      font-size: clamp(38px, 4.1vw, 76px);
     }
 
     /* The sea fades into the next (night) section instead of ending in a line. */
@@ -195,42 +312,26 @@ const srcset = [
       background: linear-gradient(transparent, var(--c-night));
       pointer-events: none;
     }
-
-    :global(html.sea-live) .strip .events {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-    }
   }
 
   @media (max-width: 860px) {
     .strip {
-      min-height: 0;
-      padding-top: clamp(200px, 58vw, 420px);
       background: var(--c-night);
     }
 
-    .strip-photo {
-      height: clamp(260px, 75vw, 520px);
-      object-position: 62% 55%;
+    .events {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
     }
 
-    .strip::before {
-      background: linear-gradient(
-        180deg,
-        rgb(9 7 9 / 0) 0%,
-        rgb(9 7 9 / 0) clamp(120px, 35vw, 280px),
-        var(--c-night) clamp(260px, 75vw, 520px)
-      );
+    .event.win {
+      grid-row: auto;
+      min-height: clamp(380px, 110vw, 520px);
     }
 
     /* '3 hackathons.' stays on one line down to 360 px. */
     .strip :global(.strip-title) {
       font-size: clamp(32px, 9.8vw, 88px);
-    }
-
-    .events {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 18px;
     }
   }
 </style>

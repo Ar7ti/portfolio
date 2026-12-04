@@ -1,18 +1,30 @@
 ---
 /**
- * Timeline (plan/COPY.md §7): dated rows from src/content/timeline.yaml, in `order`.
- * `emphasis` (Junction 2026) is the big row; `next` (Aalto 2027) is dashed and tagged "next".
+ * Timeline (plan/COPY.md §7): rows from src/content/timeline.yaml, in `order`, grouped by year.
+ * A big sticky year on the left, a rail with dots on the right. `emphasis` (Junction 2026) is a
+ * highlighted card with a trophy; `next` (Aalto 2027) is dashed and tagged "next".
  */
 import { getCollection } from 'astro:content';
 import { data } from '../../lib/content';
 import Claim from '../content/Claim.astro';
 import Heading from '../type/Heading.astro';
 import Label from '../type/Label.astro';
+import Icon from '../ui/Icon.astro';
 
 const site = await data('site', 'site');
 const rows = (await getCollection('timeline'))
   .map((entry) => entry.data)
   .sort((a, b) => a.order - b.order);
+
+/** "2026 Nov 13–15" → year "2026", rest "Nov 13–15". */
+const groups: { year: string; rows: { when: string; row: (typeof rows)[number] }[] }[] = [];
+for (const row of rows) {
+  const [year = row.when, ...rest] = row.when.split(' ');
+  const last = groups.at(-1);
+  const item = { when: rest.join(' '), row };
+  if (last && last.year === year) last.rows.push(item);
+  else groups.push({ year, rows: [item] });
+}
 ---
 
 <section id="timeline" class="section theme-day" aria-labelledby="timeline-title">
@@ -21,17 +33,33 @@ const rows = (await getCollection('timeline'))
     <Heading level={2} size="h2-sec" id="timeline-title" class="timeline-title">
       {site.timeline.h2}
     </Heading>
-    <ol class="tl">
-      {rows.map((row) => (
-        <li
-          class:list={['tl-row', { 'tl-emphasis': row.emphasis, 'tl-next': row.next }]}
-          data-facts={row.facts.join(' ')}
-        >
-          <span class="label tl-when">
-            {row.when}
-            {row.next && <span class="tl-tag">{site.timeline.next}</span>}
-          </span>
-          <Claim as="span" class="tl-text" claim={{ text: row.text, facts: row.facts }} />
+    <ol class="years">
+      {groups.map((group) => (
+        <li class="year">
+          <p
+            class="year-num"
+            data-facts={[...new Set(group.rows.flatMap((r) => r.row.facts))].join(' ')}
+          >
+            {group.year}
+          </p>
+          <ol class="tl">
+            {group.rows.map(({ when, row }) => (
+              <li
+                class:list={['tl-row', { 'tl-emphasis': row.emphasis, 'tl-next': row.next }]}
+                data-facts={row.facts.join(' ')}
+              >
+                <span class="tl-dot" aria-hidden="true">
+                  {row.emphasis && <Icon name="trophy" size={14} />}
+                </span>
+                <span class="label tl-when">
+                  <span class="visually-hidden">{group.year} </span>
+                  {when}
+                  {row.next && <span class="tl-tag">{site.timeline.next}</span>}
+                </span>
+                <Claim as="span" class="tl-text" claim={{ text: row.text, facts: row.facts }} />
+              </li>
+            ))}
+          </ol>
         </li>
       ))}
     </ol>
@@ -40,30 +68,100 @@ const rows = (await getCollection('timeline'))
 
 <style>
   section :global(.timeline-title) {
-    margin: 14px 0 30px;
+    margin: 14px 0 clamp(28px, 4vw, 52px);
   }
 
-  .tl {
+  .years {
     display: grid;
-    max-width: 860px;
+    gap: clamp(22px, 3vw, 36px);
+    max-width: 980px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .tl-row {
+  .year {
     display: grid;
-    grid-template-columns: 150px minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .year-num {
+    position: sticky;
+    top: 96px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 4.2vw, 58px);
+    font-weight: 900;
+    font-stretch: 100%;
+    line-height: 0.9;
+    background: linear-gradient(180deg, var(--c-deep) 30%, #1fa3a8 140%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: var(--c-deep);
+    -webkit-text-fill-color: transparent;
+  }
+
+  .year:last-child .year-num {
+    background: linear-gradient(180deg, var(--c-mute), rgb(75 100 118 / 0.4));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .tl {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 4px 0 4px 34px;
+    list-style: none;
+  }
+
+  /* The rail. */
+  .tl::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 9px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(var(--c-deep), rgb(14 59 87 / 0.25));
+  }
+
+  .tl-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 16px;
     align-items: baseline;
-    padding: 16px 0;
-    border-top: 1px solid var(--rule);
-    font-size: 19px;
+    padding: 16px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-m);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    font-size: 18px;
     line-height: 1.4;
   }
 
-  .tl-row:last-child {
-    border-bottom: 1px solid var(--rule);
+  .tl-dot {
+    position: absolute;
+    top: 50%;
+    left: -34px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    translate: 0 -50%;
+    border: 3px solid var(--c-sky);
+    border-radius: 50%;
+    background: var(--c-deep);
+    color: #111;
+  }
+
+  .tl-when {
+    color: var(--label);
   }
 
   .tl-row :global(b) {
@@ -72,10 +170,20 @@ const rows = (await getCollection('timeline'))
   }
 
   .tl-emphasis {
-    padding: 22px 0;
-    border-top: 2px solid var(--c-deep);
-    font-size: 23px;
+    padding: 22px 20px;
+    background: linear-gradient(120deg, #fff 0%, #fff6d6 100%);
+    box-shadow:
+      inset 0 0 0 2px var(--c-signal),
+      0 24px 50px -28px rgb(255 201 51 / 0.9);
+    font-size: 21px;
     font-weight: 600;
+  }
+
+  .tl-emphasis .tl-dot {
+    width: 30px;
+    height: 30px;
+    left: -39px;
+    background: var(--c-signal);
   }
 
   .tl-emphasis :global(b) {
@@ -83,9 +191,15 @@ const rows = (await getCollection('timeline'))
   }
 
   .tl-next {
-    border-top-style: dashed;
-    border-bottom-style: dashed;
+    border: 2px dashed rgb(75 100 118 / 0.45);
+    background: transparent;
+    box-shadow: none;
     color: var(--c-mute);
+  }
+
+  .tl-next .tl-dot {
+    background: var(--c-sky);
+    box-shadow: inset 0 0 0 2px var(--c-mute);
   }
 
   .tl-next :global(b) {
@@ -101,14 +215,24 @@ const rows = (await getCollection('timeline'))
   }
 
   @media (max-width: 860px) {
+    .year {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .year-num {
+      position: static;
+    }
+
     .tl-row {
       grid-template-columns: minmax(0, 1fr);
       gap: 2px;
-      font-size: 18px;
+      padding: 14px 16px;
+      font-size: 17px;
     }
 
     .tl-emphasis {
-      font-size: 21px;
+      font-size: 19px;
     }
   }
 </style>

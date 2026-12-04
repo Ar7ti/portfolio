@@ -9,6 +9,8 @@ import { data } from '../../lib/content';
 import Claim from '../content/Claim.astro';
 import Heading from '../type/Heading.astro';
 import Label from '../type/Label.astro';
+import type { IconName } from '../../lib/icons';
+import Icon from '../ui/Icon.astro';
 
 const site = await data('site', 'site');
 const { contact, copyEmail } = site;
@@ -23,50 +25,85 @@ const links = contact.contacts
     const c = contacts.get(id);
     return c?.href ? [{ ...c, id, href: c.href }] : [];
   });
+
+/** Icon and a short handle under each link tile (decorative; the label is the link name). */
+const TILES: Record<string, { icon: IconName; sub: (href: string) => string }> = {
+  linkedin: { icon: 'linkedin', sub: () => 'Profile' },
+  github: { icon: 'github', sub: (href) => `@${href.split('/').filter(Boolean).pop()}` },
+  cv: { icon: 'file', sub: () => 'One-page PDF' },
+  telegram: { icon: 'send', sub: (href) => `@${href.split('/').filter(Boolean).pop()}` },
+};
 ---
 
 <section id="contact" class="contact section theme-deep" aria-labelledby="contact-title">
-  <div class="inner">
-    <Label>{contact.label}</Label>
-    <Heading level={2} size="h2-xl" id="contact-title" class="contact-title">
-      {contact.h2}
-    </Heading>
-    <Claim as="p" class="contact-line" claim={contact.line} />
-
-    <div class="contact-row">
-      <a class="button contact-mail" href={email.href} data-facts={email.facts.join(' ')}>
-        {email.display}
-      </a>
-      <button
-        class="contact-copy"
-        type="button"
-        data-copy-email={email.display}
-        data-done={copyEmail.done}
-        data-status={copyEmail.status}
-        hidden
-      >
-        <span class="label" data-copy-text>
-          {copyEmail.button}
-        </span>
-      </button>
-      <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
+  <div class="inner contact-grid">
+    <div class="contact-intro">
+      <Label>{contact.label}</Label>
+      <Heading level={2} size="h2-xl" id="contact-title" class="contact-title">
+        {contact.h2}
+      </Heading>
+      <Claim as="p" class="contact-line" claim={contact.line} />
+      <ul class="contact-small">
+        {contact.small.map((claim) => (
+          <Claim as="li" class="label" claim={claim} />
+        ))}
+      </ul>
     </div>
 
-    <ul class="contact-links">
-      {links.map((link) => (
-        <li class:list={{ secondary: link.id === 'telegram' }}>
-          <a href={link.href} data-facts={link.facts.join(' ')}>
-            {link.labelLong ?? link.label}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div class="contact-card">
+      <p class="status label">
+        <span class="status-dot" aria-hidden="true"></span>
+        Open to work
+      </p>
+      <div class="contact-row">
+        <a class="button contact-mail" href={email.href} data-facts={email.facts.join(' ')}>
+          <Icon name="mail" size={22} />
+          {email.display}
+        </a>
+        <button
+          class="contact-copy"
+          type="button"
+          data-copy-email={email.display}
+          data-done={copyEmail.done}
+          data-status={copyEmail.status}
+          hidden
+        >
+          <Icon name="copy" size={16} />
+          <span class="label" data-copy-text>
+            {copyEmail.button}
+          </span>
+        </button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
+      </div>
 
-    <ul class="contact-small label">
-      {contact.small.map((claim) => (
-        <Claim as="li" claim={claim} />
-      ))}
-    </ul>
+      <ul class="contact-links">
+        {links.map((link) => {
+          const tile = TILES[link.id];
+          return (
+            <li>
+              <a href={link.href} data-facts={link.facts.join(' ')}>
+                {tile && (
+                  <span class="tile-icon">
+                    <Icon name={tile.icon} size={22} />
+                  </span>
+                )}
+                <span class="tile-text">
+                  <span class="tile-name">{link.labelLong ?? link.label}</span>
+                  {tile && (
+                    <span class="tile-sub label" aria-hidden="true">
+                      {tile.sub(link.href)}
+                    </span>
+                  )}
+                </span>
+                <span class="tile-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -99,17 +136,58 @@ const links = contact.contacts
 </script>
 
 <style>
+  .contact {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* Soft light blooms behind the card. */
+  .contact::before {
+    content: '';
+    position: absolute;
+    inset: -20% -10% auto auto;
+    z-index: -1;
+    width: 60vw;
+    height: 60vw;
+    max-width: 820px;
+    max-height: 820px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 201 51 / 0.16), transparent 70%);
+    pointer-events: none;
+  }
+
+  .contact::after {
+    content: '';
+    position: absolute;
+    inset: auto auto -30% -10%;
+    z-index: -1;
+    width: 50vw;
+    height: 50vw;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(31 163 168 / 0.2), transparent 70%);
+    pointer-events: none;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+  }
+
   .contact :global(.contact-title) {
     /* 13ch: "something." in the wide display face measures just over 12ch on Linux (type.spec flake). */
     max-width: 13ch;
     margin: 14px 0 24px;
+    font-size: clamp(44px, 4.6vw, 84px);
   }
 
   .contact :global(.contact-line) {
     max-width: 30ch;
-    margin: 0 0 30px;
-    font-size: clamp(20px, 2vw, 26px);
-    line-height: 1.35;
+    margin: 0;
+    font-size: clamp(19px, 1.8vw, 24px);
+    line-height: 1.4;
     color: var(--fg-body);
   }
 
@@ -118,26 +196,101 @@ const links = contact.contacts
     color: var(--accent);
   }
 
+  .contact-small {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-small :global(li) {
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+
+  .contact-card {
+    display: grid;
+    gap: 18px;
+    padding: clamp(20px, 2.6vw, 32px);
+    border-radius: 32px;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      0 40px 80px -40px rgb(0 0 0 / 0.6);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    justify-self: start;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: rgb(200 245 96 / 0.12);
+    color: var(--c-hl);
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--c-hl);
+    box-shadow: 0 0 0 0 rgb(200 245 96 / 0.6);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .status-dot {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      70% {
+        box-shadow: 0 0 0 10px rgb(200 245 96 / 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgb(200 245 96 / 0);
+      }
+    }
+  }
+
   .contact-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
+    align-items: stretch;
+    gap: 10px;
   }
 
   .contact-mail {
-    min-height: 56px;
-    padding: 16px 26px;
-    font-size: 20px;
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 12px;
+    min-height: 62px;
+    padding: 16px 24px;
+    font-size: clamp(17px, 1.5vw, 20px);
     overflow-wrap: anywhere;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 18px 40px -16px rgb(255 201 51 / 0.7);
   }
 
   .contact-copy {
-    min-height: 56px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 62px;
     padding: 0 20px;
-    border: 2px solid currentColor;
+    border: 0;
     border-radius: var(--radius-pill);
-    background: transparent;
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.4);
     color: var(--fg);
     cursor: pointer;
     transition:
@@ -145,49 +298,109 @@ const links = contact.contacts
       color 0.2s;
   }
 
+  .contact-copy[hidden] {
+    display: none;
+  }
+
   .contact-copy .label {
     color: inherit;
   }
 
+  .contact-copy:hover {
+    background: rgb(255 255 255 / 0.18);
+  }
+
   .contact-copy.is-done {
-    border-color: var(--c-hl);
     background: var(--c-hl);
+    box-shadow: none;
     color: #111;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-mail,
+    .contact-links a {
+      transition:
+        translate 0.5s var(--ease-spring, ease-out),
+        background-color 0.2s,
+        box-shadow 0.5s var(--ease-spring, ease-out);
+    }
+
+    .contact-mail:hover,
+    .contact-links a:hover {
+      translate: 0 -2px;
+    }
+  }
+
   .contact-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 22px;
-    margin: 22px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .contact-links a {
-    display: inline-block;
-    padding: 12px 0;
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--fg-strong);
-  }
-
-  .contact-links .secondary a {
-    font-weight: 500;
-    color: var(--label);
-  }
-
-  .contact-small {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 0;
-    margin: 40px 0 0;
-    padding: 0;
-    list-style: none;
+    align-items: center;
+    gap: 12px;
+    min-height: 72px;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    color: var(--fg-strong);
+    text-decoration: none;
   }
 
-  .contact-small :global(li:not(:last-child))::after {
-    content: '·';
-    margin: 0 10px;
+  .contact-links a:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .tile-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .tile-text {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .tile-name {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .tile-sub {
+    overflow: hidden;
+    font-size: 11px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tile-arrow {
+    opacity: 0.5;
+  }
+
+  @media (max-width: 900px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 420px) {
+    .contact-links {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
