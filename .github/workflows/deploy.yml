@@ -61,6 +61,12 @@ jobs:
         if: steps.secrets.outputs.ready == 'true' && github.event_name == 'push'
         run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy
 
+      # The same build also goes to the "home" worker (home.kirills-portfolio.workers.dev),
+      # the address Kirill shares, so both hosts always show the latest main.
+      - name: Deploy to the home host
+        if: steps.secrets.outputs.ready == 'true' && github.event_name == 'push'
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --name home
+
       - name: Upload preview version
         id: preview
         if: steps.secrets.outputs.ready == 'true' && github.event_name == 'pull_request'
