@@ -20,7 +20,7 @@ const [case01, case02, case03] = (await getCollection('cases'))
   .sort((a, b) => a.data.order - b.data.order)
   .map((entry) => entry.data);
 if (!case01 || !case02 || !case03) throw new Error('expected three cases');
-const throwTreats = await data('projects', 'throw-treats');
+const guardio = await data('projects', 'guardio');
 
 const swatches = [
   '--c-deep',
@@ -60,7 +60,7 @@ const sea = ['day', 'dusk', 'night'] as const;
       <Heading level={2} size="h2-xl">
         {site.notFound.h1}
       </Heading>
-      <Heading level={3}>{throwTreats.title}</Heading>
+      <Heading level={3}>{guardio.title}</Heading>
       <p>
         <a class="button" href={email.href}>
           {email.display}

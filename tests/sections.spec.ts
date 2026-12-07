@@ -27,10 +27,10 @@ test.describe('hackathons strip', () => {
 test.describe('more work cards', () => {
   const DATE = /\d{1,2}\s[A-Z][a-z]{2}\s\d{4}/;
 
-  test('YouTube, Guardio, Now building', async ({ page }) => {
+  test('YouTube, Guardio', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('#more .card');
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(2);
 
     const yt = cards.nth(0);
     await expect(yt.getByRole('heading', { level: 3 })).toHaveText('Sharky_blox');
@@ -47,11 +47,6 @@ test.describe('more work cards', () => {
     const guardio = cards.nth(1);
     await expect(guardio.locator('.card-media.shot img')).toHaveAttribute('alt', /.+/);
     await expect(guardio.getByRole('link')).toHaveText([/^Live/, /^Code/]);
-
-    const now = cards.nth(2);
-    await expect(now).toHaveClass(/\bnow\b/);
-    await expect(now.locator('.label').first()).toContainText(new RegExp(`updated ${DATE.source}`));
-    await expect(now.getByRole('link')).toHaveCount(0);
   });
 
   for (const width of [360, 390]) {

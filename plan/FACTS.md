@@ -87,6 +87,23 @@ Status: **V** = verified from an independent or primary source; **S** = self-rep
 | ST17 | Showcase tools: Python scripts drive Roblox Studio — `playtest.py` plays through a wave and tries bad placements, `phone_preview.py` checks phone layouts, `perf_probe.py` measures frame times | V | sky-island-td-showcase README lines 87–91, read 2026-11-20 |
 | ST18 | Gameplay video on the Sky Island case: a Roblox Studio playtest (place EmberSandbox2), the game's real towers against a wave and the Colossus boss, no UI, 24 s, 1280×720, 30 fps, no sound; recorded 20 Nov 2026 | V | recorded for #40, files in public/media/projects/sky-island-gameplay.* |
 
+## Throw Treats, Tame Pets! (Roblox)
+
+| # | Fact | Status | Source |
+|---|---|---|---|
+| TT1 | Live on Roblox: https://www.roblox.com/games/121769827072573/Throw-Treats-Tame-Pets (universe 10778035133, creator lollipop_hak = Kirill, see ST3); experience created 2026-11-20, release build v380 published 2026-11-26 | V | games.roblox.com API + page HTTP 200, read 2026-12-07; repo RUN-LOG.md (#172) |
+| TT2 | 2026-12-07: 246 visits, 5 favorites, 5 players per server. **Not shown on the site** (same rule as ST4) | V | games.roblox.com API, 2026-12-07 |
+| TT3 | Private repo Ar7ti/Throw-Treats: 209 commits, all authored by Kirill Jegosin, 2026-11-19 → 2026-12-03; 230 merged PRs | V | `git log`, `gh pr list --state merged`, 2026-12-07 |
+| TT4 | Empty repo on 2026-11-19 → live release on 2026-11-26: **7 days** | V | TT1 + TT3 |
+| TT5 | Built the same way as this site: the code is written by AI coding agents (Claude Code, Codex) from Kirill's brief and rules (`AGENTS.md`), one issue = one PR with checks; Kirill: the game design, every owner decision, review and playtests | S | repo AGENTS.md (owner rules, dated decisions), PR bodies "responding on behalf of Ar7ti" |
+| TT6 | 12 zones down one throw lane, 8 pets per zone (96 to find by throwing) plus egg pets; 32 treats | V | repo `src/shared/Config/Zones.luau`, `Pets.luau`, `Treats.luau`, 2026-12-07 |
+| TT7 | The server decides every outcome of a throw: landing point, zone, golden snowflakes, pet roll, mutation, cash; the client only sends the release | V | repo AGENTS.md invariant 1; `src/game/server/Services/Throw/Throw.luau` |
+| TT8 | Pacing simulation: Lune plays the real Config + Logic; `tests/Pacing.spec.luau` fails the build if any free AFK profile reaches the last zone or completes the Index in under **72 h** | V | repo tests/Pacing.spec.luau lines 195–229 |
+| TT9 | Honest odds: every reveal shows "1 in N"; every paid random reward (eggs) shows its real chance per pet | V | repo AGENTS.md invariant 5; `Logic/EggRoll.OddsRows` |
+| TT10 | Python drives Roblox Studio: `playtest.py` runs scenario files (231 in `tools/studio/scenarios/`), `phone_pass.py` plays the loop on 3 emulated phone/tablet screens | V | repo tools/studio, 2026-12-07 |
+| TT11 | Stack: Luau, React-lua, Rojo, Wally, Lune (56 spec files), Python; ~55.8K lines of Luau in `src/` (297 files) | V | repo, `wc -l`, 2026-12-07 |
+| TT12 | Trailer on the case: cut 2026-11-27 from in-game footage (HyperFrames project `plan/store-media/trailer`), 32.6 s; shown muted at 1280×720, 30 fps | V | files in public/media/projects/throw-treats-trailer.* |
+
 ## Ocean Opportunity Radar
 
 | # | Fact | Status | Source |

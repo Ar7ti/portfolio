@@ -105,8 +105,9 @@ test('case 02: gameplay video slot (poster until the loop lands), Short, play + 
   await expect(section.getByRole('heading', { level: 2 })).toHaveText('Sky Island Tower Defense');
   const slot = section.locator('.video-slot');
   await expect(slot).toHaveCount(1);
-  // Either the real loop (muted, never autoplaying under reduced motion) or the poster in its place.
-  const media = slot.locator('video, img');
+  // Either the real loop (muted, on a lazy poster image) or the poster in its place.
+  const video = slot.locator('video');
+  const media = (await video.count()) > 0 ? video : slot.locator('img');
   await expect(media).toHaveCount(1);
   const box = await media.boundingBox();
   if (!box) throw new Error('video slot not rendered');
@@ -122,9 +123,29 @@ test('case 02: gameplay video slot (poster until the loop lands), Short, play + 
   ]);
 });
 
+test('case 04: trailer loop, plot shot and a Play on Roblox link', async ({ page }) => {
+  await page.goto('/');
+  const section = page.locator('#case-throw-treats');
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Throw Treats, Tame Pets!');
+  const media = section.locator('.video-slot video');
+  await expect(media).toHaveCount(1);
+  await expect(section.locator('.video-slot img.video-poster')).toHaveAttribute('loading', 'lazy');
+  const box = await media.boundingBox();
+  if (!box) throw new Error('video slot not rendered');
+  expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+  await expect(section.locator('.case-actions .act:not(.act-case) span:not(.act-out)')).toHaveText([
+    'Play on Roblox',
+  ]);
+});
+
 test('home cases end in a link to the full case; case pages end in Contact', async ({ page }) => {
   await page.goto('/');
-  for (const slug of ['shill-or-chill', 'junction-x-turku', 'sky-island-tower-defense']) {
+  for (const slug of [
+    'shill-or-chill',
+    'junction-x-turku',
+    'sky-island-tower-defense',
+    'throw-treats',
+  ]) {
     const cta = page.locator(`#case-${slug} .case-actions .act-case`);
     await expect(cta).toHaveAttribute('href', `/work/${slug}`);
   }

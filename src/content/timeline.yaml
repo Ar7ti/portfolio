@@ -47,9 +47,9 @@
 - {
     id: throw-treats,
     order: 9,
-    when: 2026 Nov,
-    text: 'Building **Throw Treats, Tame Pets!**',
-    facts: [X1],
+    when: 2026 Nov 26,
+    text: '**Throw Treats, Tame Pets!** goes live on Roblox',
+    facts: [TT1],
   }
 - {
     id: aalto,
