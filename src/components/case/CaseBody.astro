@@ -97,22 +97,36 @@ const small = '(max-width: 860px) 50vw, 380px';
               data-facts={item.facts?.join(' ')}
             >
               {sources.length > 0 ? (
-                <video
-                  class="gameplay"
-                  muted
-                  loop
-                  playsinline
-                  controls
-                  preload="none"
-                  poster={poster.src}
-                  width={poster.width}
-                  height={poster.height}
-                  aria-label={item.alt}
-                >
-                  {sources.map((ext) => (
-                    <source src={`${item.src}.${ext}`} type={`video/${ext}`} />
-                  ))}
-                </video>
+                // The poster is a lazy <img> under the video, not `poster=`: a video poster loads
+                // at once and slowed the hero's LCP (Lighthouse budget, #70).
+                <div class="video-frame">
+                  <img
+                    class="video-poster"
+                    src={poster.src}
+                    srcset={poster.srcset}
+                    sizes={sizes}
+                    width={poster.width}
+                    height={poster.height}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <video
+                    class="gameplay"
+                    muted
+                    loop
+                    playsinline
+                    controls
+                    preload="none"
+                    width={poster.width}
+                    height={poster.height}
+                    aria-label={item.alt}
+                  >
+                    {sources.map((ext) => (
+                      <source src={`${item.src}.${ext}`} type={`video/${ext}`} />
+                    ))}
+                  </video>
+                </div>
               ) : (
                 <img
                   src={poster.src}
@@ -319,7 +333,7 @@ const small = '(max-width: 860px) 50vw, 380px';
   }
 
   .fig.primary > img,
-  .fig.primary > video,
+  .fig.primary > .video-frame,
   .fig.primary .fig-link img {
     box-shadow:
       0 30px 70px -36px var(--glow),
@@ -331,6 +345,19 @@ const small = '(max-width: 860px) 50vw, 380px';
     aspect-ratio: 16 / 9;
     object-fit: cover;
     background: var(--c-deep);
+  }
+
+  /* The video sits on its lazy poster image; it stays transparent until its first frame. */
+  .video-frame {
+    position: relative;
+    border-radius: var(--radius-m);
+  }
+
+  .video-frame video {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    background: transparent;
   }
 
   /* Browser frame around a web app screenshot. */
