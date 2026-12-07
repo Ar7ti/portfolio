@@ -1,0 +1,71 @@
+# Case 04 on the page (shown right after Sky Island). Source: plan/COPY.md §5b. Replaces the "Now building" card.
+order: 4
+slug: throw-treats
+theme: day
+label: { text: Case 04 · Roblox · Solo + AI agents · Nov 2026, facts: [TT1, TT5] }
+title: Throw Treats, Tame Pets!
+oneliner:
+  text: Throw a treat down a winter lane. A pet appears where it lands, and **the farther it flies, the rarer the pet**.
+  facts: [TT6]
+results:
+  - { value: Live, label: 'on Roblox since 26 Nov 2026', facts: [TT1], icon: rocket }
+  - { value: '7', label: 'days from an empty repo to release', facts: [TT4], icon: calendar }
+  - { value: '230', label: 'merged PRs', facts: [TT3], asOf: 2026-12-07, icon: commit }
+stack:
+  items: [Luau, React-lua, Rojo, Lune, Python]
+  facts: [TT11]
+media:
+  # The store trailer (2026-11-27), cut from in-game footage. Muted loop, plays only on screen (preload=none).
+  - kind: video
+    src: /media/projects/throw-treats-trailer
+    poster: /media/projects/throw-treats-trailer-poster
+    alt: 'Trailer of Throw Treats, Tame Pets!: a spin throw, the treat flying over snowy zones, a gift box opening into a Legendary pet, pets on the plot, dumbbell training and a Premium egg hatch.'
+    caption: { text: Trailer · cut from in-game footage, facts: [TT12] }
+    facts: [TT12]
+  - src: /media/projects/throw-treats-plot
+    alt: Pets of every rarity walking around the player's fenced plot, each with its income per second.
+    href: 'https://www.roblox.com/games/121769827072573/Throw-Treats-Tame-Pets'
+    hrefLabel: Play
+    caption: { text: Your plot of pets }
+    size: small
+blocks:
+  - lead: My part.
+    text: '**The design and every call.** AI agents write the code from my rules, one reviewed PR per task, the same way as this site.'
+    facts: [TT5]
+  - lead: Hardest call.
+    text: '**The server decides every throw**: landing spot, zone, pet, mutation. The client only says when you let go.'
+    facts: [TT7]
+  - lead: Proof it works.
+    text: A simulation plays the real economy, and the build **fails if anyone can finish in under 72 hours**.
+    facts: [TT8]
+  - lead: Honest odds.
+    text: Every reveal and every egg shows its **real chance**.
+    facts: [TT9]
+links:
+  - {
+      label: Play on Roblox,
+      href: 'https://www.roblox.com/games/121769827072573/Throw-Treats-Tame-Pets',
+      facts: [TT1],
+      icon: play,
+    }
+deep:
+  heading: How a throw runs
+  flow:
+    - {
+        text: '**Hold to spin, release** to throw: the client sends only the release',
+        facts: [TT7],
+      }
+    - {
+        text: '**The server rolls**: distance, zone, golden snowflakes, pet, mutation',
+        facts: [TT7],
+      }
+    - { text: '**A gift box opens** with the real "1 in N" odds', facts: [TT9] }
+    - {
+        text: '**Python scripts** replay test scenarios in Studio, also on phone screens',
+        facts: [TT10],
+      }
+receipts:
+  - kind: live
+    text: The game page on Roblox
+    href: 'https://www.roblox.com/games/121769827072573/Throw-Treats-Tame-Pets'
+    facts: [TT1]

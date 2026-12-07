@@ -141,6 +141,24 @@ PHOTO   04-main-hall-wide as section background (dark scrim on the text side) ·
 
 ---
 
+## 5b. Case 04 · Throw Treats, Tame Pets! (added 2026-12-07, needs Kirill's sign-off)
+
+```
+LABEL   Case 04 · Roblox · Solo + AI agents · Nov 2026                   [TT1 TT5]
+H2      Throw Treats, Tame Pets!
+ONE     Throw a treat down a winter lane. A pet appears where it lands, and **the farther it flies, the rarer the pet**.   [TT6]
+FIG     Live · on Roblox since 26 Nov 2026                               [TT1]
+FIG     7 · days from an empty repo to release                           [TT4]
+FIG     230 · merged PRs (as of 7 Dec 2026)                              [TT3]
+MEDIA   Trailer · cut from in-game footage (muted loop)                  [TT12]
+MEDIA   Your plot of pets (links to the game)
+LEAD My part.        **The design and every call.** AI agents write the code from my rules, one reviewed PR per task, the same way as this site.   [TT5]
+LEAD Hardest call.   **The server decides every throw**: landing spot, zone, pet, mutation. The client only says when you let go.   [TT7]
+LEAD Proof it works. A simulation plays the real economy, and the build **fails if anyone can finish in under 72 hours**.   [TT8]
+LEAD Honest odds.    Every reveal and every egg shows its **real chance**.   [TT9]
+LINKS   Play on Roblox (repo is private)
+```
+
 ## 6. Cards (GRID)
 
 **YouTube: Sharky_blox**
@@ -162,15 +180,7 @@ BODY    **My part:** most of the web app. Two of us coded; we split the rest **5
 LINKS   Live · Code
 ```
 
-**Throw Treats, Tame Pets!** (also the "Now building" block)
-```
-LABEL   Now building · updated 19 Nov 2026 · IN PROGRESS                 [X1]
-H3      Throw Treats, Tame Pets!
-BODY    A Roblox game: **throw treats**, tame the pets that land, grow your yard.   [X1]
-BODY            Rebuilding from a **clean repo** (Nov 2026).   [X1 Kirill]
-LEAD Next.       The throw mechanic, animations and pet models.   [Kirill]
-LINKS           none (repo is private)
-```
+*(Throw Treats moved to Case 04, §5b, on 2026-12-07.)*
 
 ---
 
@@ -187,7 +197,7 @@ H2      What I shipped, when.
 2026 Oct      Junction X Turku: **2 solo projects**                        [H8]
 2026 Oct 25   **Sky Island Tower Defense** goes live on Roblox             [ST2]
 2026 Nov 13–15 Junction 2026: **won the Oxylabs challenge**                [H3 H1]
-2026 Nov      Building **Throw Treats, Tame Pets!**                        [X1]
+2026 Nov 26   **Throw Treats, Tame Pets!** goes live on Roblox            [TT1]
 2027          Applying to **Aalto University**                             [P12]  (styled as "next", dashed)
 ```
 
