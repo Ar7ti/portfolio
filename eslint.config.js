@@ -11,7 +11,6 @@ export default defineConfig(
       'dist/',
       '.astro/',
       'node_modules/',
-      'concepts/',
       'public/',
       'playwright-report/',
       'test-results/',

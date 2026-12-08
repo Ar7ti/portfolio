@@ -14,7 +14,7 @@ export interface LiquidOptions {
   viscosity?: number;
 }
 
-/** Tuned in the prototypes; Kirill approved this feel (MOODBOARD: Lusion, Igloo). */
+/** Tuned in the prototypes; Kirill approved this feel. */
 const SPRING = 0.22; // pull towards the neighbours' average
 const RESTORE = 0.012; // pull back to rest
 const DAMPING = 0.965; // velocity kept per step

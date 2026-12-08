@@ -22,6 +22,6 @@ Performance · Accessibility · Best practices · SEO · LCP · CLS
 - [ ] Every number on the page has a FACTS.md id (`npm test` facts check passes)
 - [ ] Checked at 360 and 390 px; headings don't break mid-word
 - [ ] Works with JS off and with reduced motion
-- [ ] Nothing on the "do not break" list in `plan/PLAN.md` breaks
+- [ ] Existing pages, links and facts still work
 
 Closes #

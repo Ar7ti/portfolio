@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// Port of the mock's mobile type check (concepts/f-full-copy.html, COPY.md "Mobile type rules").
+// Port of the design mock's mobile type check (COPY.md "Mobile type rules").
 const PAGES = [
   '/',
   '/styleguide',

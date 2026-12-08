@@ -1,5 +1,5 @@
 /**
- * Ink drip (prototype B, concepts/b-realistic-receipts.html), lightweight version:
+ * Ink drip (from the "realistic receipts" prototype), lightweight version:
  * hovering or focusing a receipt mark pulls a strand of receipts-green ink from the claim to its
  * receipt. A head drop springs to the target, a lagging middle point makes the strand sag like a
  * liquid neck, and a "gooey" SVG filter (blur + alpha threshold) melts drops and strand together.

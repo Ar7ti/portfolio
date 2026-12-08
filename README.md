@@ -8,7 +8,7 @@ Built with [Astro](https://astro.build) (static output, TypeScript strict). Heav
 
 ## How this site was built
 
-The code is written by AI coding agents (Claude, in Claude Code) working from my brief, issue by issue, each through a PR with CI. My part: the brief and the concept choice (the voxel "Stud Tide" sea and the day → night scroll, picked from prototypes in `concepts/`), every fact and number (answered and sourced in `plan/FACTS.md`), and a review of each milestone with change requests (for example "no animations, looks cheap" led to the motion v2 pass; "hard transitions" led to the seamless day → dusk → night bands). Everything is in the open: the plan and jury model in `plan/PLAN.md`, the prompts in `plan/prompts/`, every decision with its reason in `plan/DECISIONS.log`.
+The code is written by AI coding agents (Claude, in Claude Code) working from my brief, issue by issue, each through a PR with CI. My part: the brief and the concept choice (the voxel "Stud Tide" sea and the day → night scroll, picked from several prototypes), every fact and number (answered and sourced in `plan/FACTS.md`), and a review of each milestone with change requests (for example "no animations, looks cheap" led to the motion v2 pass; "hard transitions" led to the seamless day → dusk → night bands). Every decision is logged with its reason in `plan/DECISIONS.log`.
 
 The projects the site shows (Sky Island Tower Defense, Throw Treats Tame Pets!, Shill or Chill, Ocean Opportunity Radar, Life Simulator) are my own work as described on each case page; where a team built something, the case says which part was mine. Shill or Chill was built mostly with Claude (Claude Code), like this site.
 
@@ -63,6 +63,5 @@ All copy lives in `src/content/` as YAML (Astro content collections, schemas in 
 
 ## How the work is organised
 
-- `plan/` holds the planning files: `FACTS.md` (every claim with its source), `PROJECTS.md` (inventory and triage), `COPY.md`, `PLAN.md`, `DECISIONS.log`.
-- `concepts/` holds the approved prototypes (`f-full-copy.html` = look, `d-day-to-night.html` = motion).
+- `plan/` holds the source files of the content: `FACTS.md` (every claim with its source), `PROJECTS.md` (inventory and triage), `COPY.md` and `DECISIONS.log`.
 - Every task is a GitHub issue with acceptance criteria. One issue = one branch = one PR.

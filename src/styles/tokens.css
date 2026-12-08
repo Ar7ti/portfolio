@@ -1,7 +1,7 @@
 /*
  * Design tokens. Sources:
- * - look: concepts/f-full-copy.html (approved mock)
- * - sea and sky: concepts/d-day-to-night.html (DAY / DUSK / NIGHT objects)
+ * - look: the approved design mock
+ * - sea and sky: the day-to-night prototype (DAY / DUSK / NIGHT objects)
  * - neon: Junction 2026 photos (DECISIONS.log 2026-11-19 21:30)
  *
  * Raw colours are `--c-*`. Components use the semantic tokens (`--bg`, `--fg`, ...),

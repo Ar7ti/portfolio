@@ -11,9 +11,6 @@ Thumbs.db
 *.log
 !plan/DECISIONS.log
 .lighthouseci/
-# moodboard = other people's screenshots, never commit
-plan/moodboard/*
-!plan/moodboard/.gitkeep
 
 playwright-report/
 test-results/
