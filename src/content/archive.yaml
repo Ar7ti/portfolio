@@ -36,4 +36,4 @@
         text: learning Rojo and React-lua,
         facts: [X6],
       }
-    - { name: Old portfolio, year: '2026', text: the site this one replaced, facts: [X7] }
+    - { name: Old portfolio, year: '2026', text: my first portfolio site, facts: [X7] }

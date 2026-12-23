@@ -1,0 +1,70 @@
+order: 1
+title: Shill or Chill
+kind: ai
+label: { text: 'Junction 2026, a 48-hour hackathon · Team of 4', facts: [H1, SC8, H2] }
+oneliner:
+  text: Paste a meme or a post. See where it started, and whether its spread is **real or coordinated**.
+  facts: [SC1]
+result: { text: Won the Oxylabs challenge, facts: [H3] }
+room: '#bfe3a4'
+object:
+  {
+    src: megaphone,
+    name: Megaphone,
+    turn: -30,
+    note: 'For the shills. Modelled for this page.',
+    facts: [OB1],
+  }
+results:
+  - { value: Won, label: Oxylabs challenge, facts: [H3] }
+  - { value: 3rd, label: Hostinger challenge, facts: [H4] }
+  - { value: 3–4×, label: 'faster detection passes, my commit', facts: [SC6] }
+stack:
+  {
+    items: [Python, Postgres, Bluesky Jetstream, Gemini, Nemotron, Oxylabs API],
+    facts: [SC3, SC5, SC11],
+  }
+media:
+  - src: /media/junction-2026/01-team-gemini-4-brain-cells
+    alt: The four members of the team standing in front of the Junction stage.
+    caption: { text: Team Gemini 4 Brain Cells at Junction 2026, facts: [M1, M2] }
+  - src: /media/projects/shill-or-chill-app
+    alt: The Shill or Chill start page, a search box saying "Drop a meme or paste a link" over a dark classical painting.
+    caption: { text: The start page of the app }
+blocks:
+  - lead: My part
+    text: I built the **coordination detector** and the pipeline that pulls **Bluesky posts** into our database.
+    facts: [SC5]
+  - lead: Hardest call
+    text: Friend groups and bots that say they're bots look coordinated too. I added **guards for both**, so real communities don't get flagged.
+    facts: [SC5]
+  - lead: Proof it works
+    text: Tested against **real Bluesky takedowns**, not our own examples.
+    facts: [SC5]
+  - lead: Team result
+    text: "The team's LLM cascade (Nemotron, then Gemini) caught **18 of 28** coordinated clusters that were later taken down."
+    facts: [SC4]
+  - lead: Built with AI
+    text: We built it **mostly with Claude** (Claude Code).
+    facts: [SC13]
+  - lead: Next time
+    text: Start the **demo on day one**, not the last night.
+    source: Kirill
+  - lead: Team
+    text: Justinas Launikonis, Temuulen Norovpel, Valtteri Pertilä.
+    facts: [H2, SC9]
+links:
+  - {
+      label: Oxylabs on the win,
+      href: 'https://www.linkedin.com/posts/oxylabs-io_the-oxylabs-tech-challenge-at-junction-2026-activity-7528373324872314880-ewiJ',
+      facts: [H3],
+    }
+  - { label: Code, href: 'https://github.com/JustinasLa/gemini-4-braincells', facts: [H2] }
+flow:
+  heading: How the detector works
+  steps:
+    - { text: '**Bluesky firehose** (Jetstream), live', facts: [SC5] }
+    - { text: '**Ingest into Postgres**, with failover', facts: [SC5] }
+    - { text: '**Four signal families**: content, timing, network, identity', facts: [SC12] }
+    - { text: '**Guards** for friend groups and open automation', facts: [SC5] }
+    - { text: '**A verdict by rule**, not by an LLM', facts: [SC12] }

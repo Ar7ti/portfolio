@@ -1,0 +1,43 @@
+order: 6
+title: Ocean Opportunity Radar
+short: Ocean Radar
+kind: ai
+label: { text: 'Junction X Turku · Solo · Oct 2026', facts: [H8, OR5] }
+oneliner:
+  text: Helps ocean funds decide the next step with a startup. **Every claim comes with its quote and source.**
+  facts: [OR1]
+result: { text: Live demo, facts: [OR2] }
+room: '#0d4a63'
+object:
+  { src: radar-buoy, name: Radar buoy, turn: 0, note: 'Modelled for this page.', facts: [OB1] }
+results:
+  - { value: Solo, label: at Junction X Turku, facts: [H8, OR5] }
+  - { value: '36', label: automated tests, facts: [OR4] }
+  - { value: Demo, label: 'live, with made-up startups', facts: [OR2, OR7] }
+stack: { items: [React, TypeScript, TanStack Start, OpenAI API, Cloudflare Workers], facts: [OR3] }
+media:
+  - src: /media/projects/ocean-radar-hero
+    alt: Ocean Opportunity Radar workspace with a startup's claims and their sources.
+    caption: { text: The analyst workspace }
+blocks:
+  - lead: Hardest call
+    text: AI can find evidence, but it **never changes a score alone**. A person confirms first.
+    facts: [OR1]
+  - lead: Proof it works
+    text: If the AI quotes a pitch, **the quote must really be in the text**, or it's rejected.
+    facts: [OR8]
+links:
+  - {
+      label: Open the demo,
+      href: 'https://ocean-opportunity-radar.kirills-portfolio.workers.dev/',
+      facts: [OR2],
+    }
+  - { label: Code, href: 'https://github.com/Ar7ti/Ocean-Opportunity-Radar', facts: [OR5] }
+flow:
+  heading: How it decides
+  steps:
+    - { text: 'A **pitch** is pasted in', facts: [OR1] }
+    - { text: '**AI pulls out claims**, each with its exact quote', facts: [OR1] }
+    - { text: '**It researches online**, every source linked', facts: [OR1] }
+    - { text: '**A person confirms** the evidence', facts: [OR1] }
+    - { text: 'Only then does the **score** change', facts: [OR1] }

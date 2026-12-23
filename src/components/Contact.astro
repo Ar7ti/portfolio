@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content';
+import { data } from '../lib/content';
+import Claim from './Claim.astro';
+
+const { contact, footer } = await data('site', 'site');
+const all = (await getCollection('contacts')).map((c) => c.data);
+const email = all.find((c) => c.id === 'email');
+if (!email?.display) throw new Error('contacts.yaml: the email needs a display text');
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <h2 class="h2" id="contact-title">
+    {contact.h2}
+  </h2>
+  <div class="cols">
+    <Claim class="open" claim={contact.line} />
+    <div>
+      <p class="mail">
+        <a href={email.href} data-facts={email.facts.join(' ')}>
+          {email.display}
+        </a>
+        <button class="btn" type="button" data-copy={email.display} data-done={contact.copied}>
+          {contact.copy}
+        </button>
+      </p>
+      <ul>
+        {all
+          .filter((c) => c.id !== 'email')
+          .map((c) => (
+            <li>
+              <a href={c.href}>{c.labelLong ?? c.label}</a>
+            </li>
+          ))}
+      </ul>
+    </div>
+  </div>
+  <p class="foot">
+    {footer.text} <a href={footer.href}>{footer.label}</a>
+  </p>
+</section>
+
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const label = b.textContent;
+    b.addEventListener('click', () => {
+      void navigator.clipboard.writeText(b.dataset['copy'] ?? '').then(() => {
+        b.textContent = b.dataset['done'] ?? label;
+        setTimeout(() => (b.textContent = label), 1800);
+      });
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    --btn: var(--paper);
+    --btn-text: var(--ink);
+
+    padding: clamp(56px, 8vw, 120px) var(--gutter) 28px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 32px;
+  }
+
+  .open {
+    max-width: 24em;
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.4;
+  }
+
+  .mail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    align-items: center;
+    font-size: clamp(21px, 2.4vw, 34px);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 16px;
+  }
+
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .foot {
+    margin-top: clamp(56px, 9vw, 130px);
+    color: #a9aeb8;
+    font-size: 16px;
+  }
+
+  @media (max-width: 800px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

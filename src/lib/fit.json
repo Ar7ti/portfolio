@@ -1,0 +1,67 @@
+{
+  "Arvaa vuosi": {
+    "wdth": 96.2,
+    "size": 15.73,
+    "gap": -0.02
+  },
+  "Guardio": {
+    "wdth": 142.7,
+    "size": 15.73,
+    "gap": -0.02
+  },
+  "jegosin.fi": {
+    "wdth": 125.7,
+    "size": 15.73,
+    "gap": -0.02
+  },
+  "Joulupelit": {
+    "wdth": 115.7,
+    "size": 15.73,
+    "gap": -0.02
+  },
+  "Life Simulator": {
+    "wdth": 83.2,
+    "size": 15.73,
+    "gap": -0.02
+  },
+  "Neon Ascent": {
+    "wdth": 91.2,
+    "size": 15.73,
+    "gap": -0.02
+  },
+  "Ocean Opportunity Radar": {
+    "wdth": 50,
+    "size": 13.49,
+    "gap": 0.016
+  },
+  "Sharky_blox": {
+    "wdth": 91.4,
+    "size": 15.73,
+    "gap": -0.02
+  },
+  "Shill or Chill": {
+    "wdth": 100.7,
+    "size": 15.73,
+    "gap": -0.02
+  },
+  "Sky Island Tower Defense": {
+    "wdth": 50,
+    "size": 13.09,
+    "gap": 0.016
+  },
+  "Throw Treats, Tame Pets!": {
+    "wdth": 50,
+    "size": 13.15,
+    "gap": 0.016
+  },
+  "Everything": {
+    "wdth": 70.7,
+    "size": 23.9,
+    "gap": -0.02
+  },
+  "I’ve built": {
+    "wdth": 92.4,
+    "size": 23.9,
+    "gap": -0.02
+  }
+}

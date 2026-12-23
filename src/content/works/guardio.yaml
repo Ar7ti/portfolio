@@ -1,0 +1,32 @@
+order: 7
+title: Guardio
+kind: ai
+label: { text: 'Junction X Vaasa · Team of 4 · Oct 2026', facts: [H7, G4] }
+oneliner:
+  text: Kids spot home risks in **mini-games**. Parents get **2-minute** safety actions.
+  facts: [G1]
+result: { text: Live prototype, facts: [G2] }
+room: '#ffd257'
+object:
+  {
+    src: penguin,
+    name: The Guardio penguin,
+    turn: -20,
+    note: 'The mascot of the app. Modelled for this page.',
+    facts: [OB1],
+  }
+results:
+  - { value: Team, label: 'of 4, two of us wrote the code', facts: [G4] }
+  - { value: Live, label: prototype from the hackathon, facts: [G2, G3] }
+stack: { items: [React, TypeScript, shadcn/ui, Gemini AI], facts: [G3, G5] }
+media:
+  - src: /media/projects/guardio-home
+    alt: Guardio home screen with the kids' safety mini-games.
+    caption: { text: The home screen }
+blocks:
+  - lead: My part
+    text: Most of the web app. Two of us coded; we split the rest **50/50**.
+    facts: [G4]
+links:
+  - { label: Open the app, href: 'https://guardioo.netlify.app/#/home', facts: [G2] }
+  - { label: Code, href: 'https://github.com/Ar7ti/Junction-Hackaton', facts: [G3] }

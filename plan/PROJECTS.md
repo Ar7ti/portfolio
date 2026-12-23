@@ -4,6 +4,8 @@ Inventory + triage. Fact IDs (H3, ST10…) point to FACTS.md.
 
 Proof strength: 3 = live + public result · 2 = live or repo with a clear result · 1 = screenshots only · 0 = claim only.
 
+> 2026-12-23: the site now shows all works. The current list, order and copy live in `src/content/works/`; the facts in `FACTS.md` (AV, NA, JP, JF for the new projects). The table and triage below are the state of 20 Nov 2026.
+
 ## Inventory
 
 | Project | What it is | Date | Status | Solo / team | Kirill's exact part | Stack | Real numbers (source) | Links | Media | Proof |

@@ -1,80 +1,108 @@
-/**
- * Unit tests for the pure logic (no browser): the liquid, the receipt matcher, dates and the
- * rich-text helper. Playwright runs them in Node like any other spec.
- */
+/** The pure logic, without a browser: where cards stand, how scroll maps to projects, copy helpers. */
 import { expect, test } from '@playwright/test';
-import { asOf, fillAsOf, formatDate } from '../src/lib/dates';
-import { matchReceipt, receiptId } from '../src/lib/receipts';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import { formatDate } from '../src/lib/dates';
+import fit from '../src/lib/fit.json' with { type: 'json' };
 import { plain, rich } from '../src/lib/rich';
-import { islandMask, Liquid } from '../src/lib/sea/liquid';
+import { indexAt, makeTrack, ring, scrollFor, settle, wrap } from '../src/scripts/stage/math';
+import { COLS, frame, pose, ROWS, rowPose, stackPose, tileWork } from '../src/scripts/stage/poses';
 
-test.describe('liquid', () => {
-  test('a push overshoots a little, then settles back to rest (thick, not ringing)', () => {
-    const liquid = new Liquid({ width: 32, depth: 32 });
-    liquid.impulse(16, 16, 4, -0.6);
-    const centre = 16 * 32 + 16;
-    let lowest = 0;
-    let highestAfter = 0;
-    for (let i = 0; i < 600; i++) {
-      liquid.step();
-      const h = liquid.height[centre] ?? 0;
-      lowest = Math.min(lowest, h);
-      if (lowest < -0.1) highestAfter = Math.max(highestAfter, h);
+const dir = 'src/content/works';
+const works = readdirSync(dir).map((f) => ({
+  slug: f.replace('.yaml', ''),
+  ...(parse(readFileSync(`${dir}/${f}`, 'utf8')) as {
+    order: number;
+    title: string;
+    object: { src: string };
+  }),
+}));
+
+test.describe('scroll track', () => {
+  test('every project has its own scroll position and comes back from it', () => {
+    for (const height of [568, 844, 900, 1440]) {
+      const t = makeTrack(height, 11);
+      for (let i = 0; i < 11; i++) expect(indexAt(t, scrollFor(t, i), 11)).toBeCloseTo(i, 6);
+      expect(t.gather).toBeLessThan(t.start);
+      expect(t.length).toBeGreaterThan(scrollFor(t, 10));
     }
-    expect(lowest).toBeLessThan(-0.1);
-    // Some rebound above rest, but much smaller than the push.
-    expect(highestAfter).toBeGreaterThan(0);
-    expect(highestAfter).toBeLessThan(Math.abs(lowest) * 0.6);
-    for (let i = 0; i < 1200; i++) liquid.step();
-    expect(liquid.isCalm(1e-3)).toBe(true);
   });
 
-  test('island mask: grass inside a sand ring, nothing outside the radius', () => {
-    const mask = islandMask(40, 40, 20, 20, 7);
-    expect(mask[20 * 40 + 20]).toBe(2);
-    expect(mask[20 * 40 + 26]).toBe(1);
-    expect(mask[20 * 40 + 28]).toBe(0);
-    expect(mask[0]).toBe(0);
+  test('settle rests on whole numbers and never runs backwards', () => {
+    for (const i of [0, 3, 10]) expect(settle(i)).toBe(i);
+    let before = -Infinity;
+    for (let x = 0; x <= 3; x += 0.01) {
+      const y = settle(x);
+      expect(y).toBeGreaterThanOrEqual(before - 1e-9);
+      before = y;
+    }
+  });
+
+  test('the row is a ring: the last project stands left of the first', () => {
+    expect(ring(10 - 0, 11)).toBe(-1);
+    expect(ring(0 - 10, 11)).toBe(1);
+    expect(ring(3 - 3, 11)).toBe(0);
+    expect(wrap(-1, 11)).toBe(10);
   });
 });
 
-test.describe('receipts', () => {
-  const receipts = [
-    { kind: 'code', facts: ['ST10', 'ST12'] },
-    { kind: 'verified', facts: ['ST10'] },
-    { kind: 'live', facts: ['ST1'] },
-  ];
+test.describe('arrangements', () => {
+  test('neighbours on the wall show different projects, and every project is on it', () => {
+    const n = works.length;
+    const seen = new Set<number>();
+    for (let c = 0; c < COLS; c++) {
+      for (let r = 0; r < ROWS; r++) {
+        seen.add(tileWork(c, r, n));
+        expect(tileWork(c, r, n)).not.toBe(tileWork(c, r + 1, n));
+        expect(tileWork(c, r, n)).not.toBe(tileWork(c + 1, r, n));
+      }
+    }
+    expect(seen.size).toBe(n);
+  });
 
-  test('a claim links to the verified receipt first when several share its facts', () => {
-    expect(matchReceipt('sky', ['ST10'], receipts)).toEqual({
-      href: `#${receiptId('sky', 1)}`,
-      kind: 'verified',
+  test('the front card fits the window in every shape', () => {
+    for (const aspect of [360 / 740, 390 / 844, 768 / 1024, 1.6, 16 / 9, 21 / 9]) {
+      const f = frame(aspect);
+      const width = rowPose(pose(), f, 0).s * 4;
+      expect(width).toBeLessThan(10 * aspect);
+    }
+  });
+
+  test('in the row neighbours stand apart; in the stack the next card is behind', () => {
+    const f = frame(1.6);
+    const [a, b] = [rowPose(pose(), f, 0), rowPose(pose(), f, 1)];
+    expect(b.p.x - a.p.x).toBeGreaterThan(2 * (a.s + b.s));
+    expect(stackPose(pose(), f, 1, 1).p.z).toBeLessThan(stackPose(pose(), f, 0, 0).p.z);
+  });
+});
+
+test.describe('projects', () => {
+  test('orders are 1…n without gaps', () => {
+    expect(works.map((w) => w.order).sort((a, b) => a - b)).toEqual(works.map((_, i) => i + 1));
+  });
+
+  for (const w of works) {
+    test(`${w.slug}: cover, 3D object, sharing image and fitted name exist`, () => {
+      for (const file of [
+        `covers/${w.slug}-sm.webp`,
+        `covers/${w.slug}-lg.webp`,
+        `objects/${w.object.src}.glb`,
+        `og/${w.slug}.jpg`,
+      ]) {
+        expect(existsSync(`public/media/${file}`), file).toBe(true);
+      }
+      expect(Object.keys(fit), 'run npm run fit').toContain(w.title);
     });
-  });
-
-  test('no shared fact, no link', () => {
-    expect(matchReceipt('sky', ['YT2'], receipts)).toBeUndefined();
-    expect(matchReceipt('sky', undefined, receipts)).toBeUndefined();
-    expect(matchReceipt('sky', ['ST1'], [])).toBeUndefined();
-  });
+  }
 });
 
-test.describe('dates', () => {
+test.describe('copy helpers', () => {
   const day = new Date('2026-11-19T00:00:00Z');
 
-  test('one format everywhere', () => {
+  test('one date format everywhere', () => {
     expect(formatDate(day)).toBe('19 Nov 2026');
-    expect(asOf(day)).toBe('as of 19 Nov 2026');
   });
 
-  test('{asOf} is filled with non-breaking spaces, and a missing date is an error', () => {
-    expect(fillAsOf({ text: 'updated {asOf}' }, day).text).toBe('updated 19 Nov 2026');
-    expect(fillAsOf({ text: 'no slot' }, undefined).text).toBe('no slot');
-    expect(() => fillAsOf({ text: '{asOf}' }, undefined)).toThrow(/no asOf date/);
-  });
-});
-
-test.describe('rich text', () => {
   test('only **bold** becomes markup; everything else is escaped', () => {
     expect(rich('**Won** <script>&"')).toBe('<b>Won</b> &lt;script&gt;&amp;&quot;');
     expect(plain('a **b** c')).toBe('a b c');

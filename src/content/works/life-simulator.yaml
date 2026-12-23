@@ -1,0 +1,32 @@
+order: 9
+title: Life Simulator
+kind: ai
+label: { text: 'Junction X Turku · Solo · Oct 2026', facts: [H8, LS2] }
+oneliner:
+  text: 'An AI copilot for big life moves: a new city, a first car, a trip. It makes a **plan, a budget and tasks**.'
+  facts: [LS1]
+result: { text: 'Closed, demo stays up', facts: [LS5] }
+room: '#ffc49a'
+object:
+  {
+    src: suitcase,
+    name: Suitcase,
+    turn: 26,
+    note: 'For the big move. Modelled for this page.',
+    facts: [OB1],
+  }
+results:
+  - { value: Solo, label: at Junction X Turku, facts: [H8, LS2] }
+  - { value: Demo, label: runs on example data, facts: [LS3, LS5] }
+stack: { items: [React, TypeScript, Fastify, OpenAI API, Playwright], facts: [LS4] }
+media:
+  - src: /media/projects/life-simulator-demo
+    alt: Life Simulator demo showing a plan with a budget and tasks.
+    caption: { text: The demo }
+blocks:
+  - lead: Built
+    text: Backend with OpenAI, frontend and Playwright tests. **Closed now**; the demo runs on example data.
+    facts: [LS4, LS5]
+links:
+  - { label: Open the demo, href: 'https://ar7ti.github.io/life-simulator-demo/', facts: [LS3] }
+  - { label: Watch the video, href: 'https://www.youtube.com/watch?v=1SZf0ZxGyEs', facts: [LS7] }

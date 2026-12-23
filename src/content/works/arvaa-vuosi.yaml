@@ -1,0 +1,45 @@
+order: 3
+title: Arvaa vuosi
+kind: game
+label: { text: 'Browser game · Solo with AI agents · Dec 2026', facts: [AV2, AG1] }
+oneliner:
+  text: '“Guess the year”: five old photos from Finland a day. You place a lens over the years and **choose how sure you are**.'
+  facts: [AV1, AV3]
+result: { text: 'Live, a new round every day', facts: [AV1] }
+room: '#389d8e'
+object:
+  {
+    src: bear,
+    name: The bear,
+    turn: 18,
+    note: 'One of the players in the game, sculpted by code.',
+    facts: [OB1, AV4],
+  }
+results:
+  - { value: Daily, label: five photos and the same ones for everyone, facts: [AV3] }
+  - { value: '41', label: 3D models sculpted by code, facts: [AV4], asOf: 2026-12-23 }
+  - { value: School, label: 'assignment it grew out of: one HTML file', facts: [AV2] }
+stack: { items: [React, TypeScript, three.js, Cloudflare Workers, D1, Blender], facts: [AV7] }
+media:
+  - src: /media/projects/arvaa-vuosi
+    alt: 'The lobby of Arvaa vuosi: a boy in a green vest on a wooden stage above a dial of years, with quests and game modes around him.'
+    caption: { text: The lobby }
+blocks:
+  - lead: The idea
+    text: A narrow guess pays more, a wide one is safer. **Knowing how sure you are is half the game.**
+    facts: [AV3]
+  - lead: Fair by design
+    text: The server scores every guess, and **the year never reaches the browser** before you answer.
+    facts: [AV5]
+  - lead: Characters
+    text: The figures are **sculpted by Python scripts in Blender**, then baked into light models for phones.
+    facts: [AV4]
+  - lead: Photos
+    text: From the Finnish archive service **Finna**, only free licences and exact years.
+    facts: [AV6]
+links:
+  - {
+      label: Play today's round,
+      href: 'https://arvaa-vuosi.kirills-portfolio.workers.dev',
+      facts: [AV1],
+    }

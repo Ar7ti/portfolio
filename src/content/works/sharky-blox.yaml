@@ -1,0 +1,40 @@
+order: 10
+title: Sharky_blox
+kind: video
+label: { text: 'YouTube · Solo · since 2023', facts: [P8, YT1] }
+oneliner:
+  text: Roblox Shorts for the same audience my games are for. My top Short has **1.19M views**.
+  facts: [YT3]
+result: { text: 2.6M views, facts: [YT2] }
+room: '#ff5a4d'
+object:
+  {
+    src: glacier-shark,
+    name: Glacier Shark,
+    turn: -18,
+    note: 'A shark for Sharky, on loan from Throw Treats.',
+    facts: [OB1],
+  }
+results:
+  - { value: 2.6M, label: views, facts: [YT2], asOf: 2026-11-19 }
+  - { value: 9.95K, label: subscribers, facts: [YT1], asOf: 2026-11-19 }
+  - { value: '33', label: Shorts, facts: [YT1], asOf: 2026-11-19 }
+media:
+  - src: /media/projects/short-fWptJ84zdyo
+    alt: Cover of the Short "All Tsunamis VS All Dinosaurs IN Escape Waves For Brainrots!"
+    href: 'https://www.youtube.com/watch?v=fWptJ84zdyo'
+    caption: { text: 1.19M views, facts: [YT3] }
+  - src: /media/projects/short-VuMZR76NmgA
+    alt: Cover of the Short "ULTIMATE FIGHT All Dinosaurs VS All Tsunamis IN Escape Waves For Brainrots!"
+    href: 'https://www.youtube.com/watch?v=VuMZR76NmgA'
+    caption: { text: 412K views, facts: [YT4] }
+  - src: /media/projects/short-ocP8EAH_DQg
+    alt: Cover of the Short "Rainbow Ladder In The Sky VS All Waves In Escape Waves For Brainrots!"
+    href: 'https://www.youtube.com/watch?v=ocP8EAH_DQg'
+    caption: { text: 172K views, facts: [YT5] }
+blocks:
+  - lead: My part
+    text: '**Everything**: ideas, recording and editing.'
+    source: Kirill
+links:
+  - { label: Watch on YouTube, href: 'https://www.youtube.com/@Sharky_main', facts: [P8] }

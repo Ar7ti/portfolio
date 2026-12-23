@@ -1,103 +1,37 @@
 ---
-import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import seaDay from '../assets/hero/sea-day.webp';
-import Claim from '../components/content/Claim.astro';
-import Heading from '../components/type/Heading.astro';
-import Label from '../components/type/Label.astro';
+import Contact from '../components/Contact.astro';
 import { data } from '../lib/content';
 
-const site = await data('site', 'site');
-const email = await data('contacts', 'email');
-const { notFound } = site;
+const { notFound } = await data('site', 'site');
 ---
 
-<Base title={`${notFound.h1} · Kirill Jegosin`} noindex>
-  <section id="point" class="section theme-day not-found" aria-labelledby="nf-title" tabindex="-1">
-    <Picture
-      src={seaDay}
-      formats={['avif', 'webp']}
-      fallbackFormat="webp"
-      widths={[640, 960, 1280, 1600]}
-      sizes="100vw"
-      alt=""
-      class="nf-sea"
-      loading="eager"
-      decoding="async"
-    />
-    <div class="inner">
-      <Label>
-        <Claim claim={notFound.label} />
-      </Label>
-      <Heading level={1} size="h2-xl" id="nf-title">
-        {notFound.h1}
-      </Heading>
-      <p class="body">{notFound.body}</p>
-      <p class="actions">
-        <a class="button" href={notFound.button.href}>
-          {notFound.button.label}
-        </a>
-        <a href={email.href}>{email.display}</a>
-      </p>
-    </div>
+<Base title="Page not found · Kirill Jegosin" noindex>
+  <section>
+    <h1 class="h2" data-nofacts={notFound.title.nofacts}>
+      {notFound.title.text}
+    </h1>
+    <p>{notFound.body}</p>
+    <a class="btn" href="/">
+      {notFound.button}
+    </a>
   </section>
+  <Contact />
 </Base>
 
 <style>
-  /* The sea runs down to the footer: no pale strip of page background in between. */
-  :global(main:has(.not-found)) {
-    display: flex;
-    flex-direction: column;
+  section {
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 20px;
+    min-height: 70svh;
+    padding: 110px var(--gutter) 64px;
   }
 
-  .not-found {
-    flex: 1 0 auto;
-  }
-
-  .not-found {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    min-height: 70vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    border-top: 6px solid var(--c-deep);
-  }
-
-  /* The day sea from the hero, sunk to the bottom right; a sky wash keeps the text AA. */
-  .not-found :global(.nf-sea) {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: right bottom;
-  }
-
-  .not-found::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(
-      100deg,
-      var(--c-sky) 0%,
-      rgb(231 241 246 / 0.88) 45%,
-      rgb(231 241 246 / 0.2) 80%
-    );
-  }
-
-  .not-found :global(.h2-xl) {
-    margin: 12px 0 14px;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 18px;
-    font-weight: 700;
+  h1 {
+    font-size: clamp(110px, 26vw, 380px);
+    font-stretch: 130%;
+    line-height: 0.8;
   }
 </style>

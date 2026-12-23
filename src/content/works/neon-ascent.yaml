@@ -1,0 +1,45 @@
+order: 5
+title: Neon Ascent
+kind: game
+label: { text: 'Browser game · Solo with AI agents · Dec 2026', facts: [NA5, AG1] }
+oneliner:
+  text: Climb out of a rainy cyberpunk street, **803 metres up to the sunrise**. In classic mode one slip can cost the whole climb.
+  facts: [NA1, NA2]
+result: { text: Live in the browser, facts: [NA1] }
+room: '#23264a'
+object:
+  {
+    src: flying-car,
+    name: Flying car,
+    turn: -36,
+    note: 'It really flies past you in the game.',
+    facts: [OB1],
+  }
+results:
+  - { value: 803 m, label: from the street to the top, facts: [NA2] }
+  - { value: '527', label: 'jumps, each one proven possible by a test', facts: [NA3] }
+  - { value: Online, label: 'climb with friends, one leaderboard', facts: [NA1] }
+stack: { items: [TypeScript, Three.js, Cloudflare Workers, Durable Objects, Blender], facts: [NA4] }
+media:
+  - src: /media/projects/neon-ascent
+    alt: 'The start of Neon Ascent: a wet night street with brick houses, a noodle bar and the climber in an orange jacket next to the menu.'
+    caption: { text: 'Street level, before the climb' }
+blocks:
+  - lead: The idea
+    text: An "only up" climb where the danger is always visible and **a fall is your own fault**.
+    facts: [NA2]
+  - lead: Hardest call
+    text: '**One movement code for the client, the server and the tests**, so all three agree on what a jump can reach.'
+    facts: [NA4]
+  - lead: Proof it works
+    text: A check plays the real controller and **proves that every jump can be made**. If one can't, the build fails.
+    facts: [NA3]
+  - lead: The city
+    text: Cars, buildings and the climber are **built by Blender scripts**.
+    facts: [NA4]
+links:
+  - {
+      label: Play in the browser,
+      href: 'https://neon-ascent.kirills-portfolio.workers.dev',
+      facts: [NA1],
+    }
