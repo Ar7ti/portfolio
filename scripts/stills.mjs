@@ -37,6 +37,9 @@ const stills = async () => {
   await sharp(await wall({ width: 1600, height: 1000 }, rest))
     .webp({ quality: 72 })
     .toFile('public/media/wall.webp');
+  await sharp(await wall({ width: 2560, height: 1280 }, rest))
+    .webp({ quality: 66 })
+    .toFile('public/media/wall-wide.webp');
   await sharp(await wall({ width: 390, height: 844 }, rest, 2))
     .webp({ quality: 68 })
     .toFile('public/media/wall-tall.webp');

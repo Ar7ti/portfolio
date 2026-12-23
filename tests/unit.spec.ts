@@ -61,15 +61,23 @@ test.describe('arrangements', () => {
   });
 
   test('the front card fits the window in every shape', () => {
-    for (const aspect of [360 / 740, 390 / 844, 768 / 1024, 1.6, 16 / 9, 21 / 9]) {
-      const f = frame(aspect);
-      const width = rowPose(pose(), f, 0).s * 4;
-      expect(width).toBeLessThan(10 * aspect);
+    for (const [w, h] of [
+      [360, 740],
+      [390, 844],
+      [768, 1024],
+      [1440, 900],
+      [2560, 1270],
+      [3440, 1300],
+    ] as const) {
+      const f = frame(w, h);
+      const px = (rowPose(pose(), f, 0).s * f.k * 4 * h) / 10;
+      expect(px).toBeLessThan(w);
+      expect(px).toBeLessThan(600);
     }
   });
 
   test('in the row neighbours stand apart; in the stack the next card is behind', () => {
-    const f = frame(1.6);
+    const f = frame(1440, 900);
     const [a, b] = [rowPose(pose(), f, 0), rowPose(pose(), f, 1)];
     expect(b.p.x - a.p.x).toBeGreaterThan(2 * (a.s + b.s));
     expect(stackPose(pose(), f, 1, 1).p.z).toBeLessThan(stackPose(pose(), f, 0, 0).p.z);

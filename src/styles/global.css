@@ -22,6 +22,9 @@
   --display: 'Anybody', 'Arial Black', sans-serif;
   --text: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --gutter: clamp(16px, 2.8vw, 44px);
+  /* Everything stands in one column: on a big screen it stays together in the middle. */
+  --col: min(100vw - 2 * var(--gutter), 1200px);
+  --side: max(var(--gutter), 50% - 600px);
   --round: 16px;
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

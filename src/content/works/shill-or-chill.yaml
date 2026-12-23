@@ -55,6 +55,11 @@ blocks:
     facts: [H2, SC9]
 links:
   - {
+      label: Try the demo,
+      href: 'https://shill-or-chill.kirills-portfolio.workers.dev',
+      facts: [SC14],
+    }
+  - {
       label: Oxylabs on the win,
       href: 'https://www.linkedin.com/posts/oxylabs-io_the-oxylabs-tech-challenge-at-junction-2026-activity-7528373324872314880-ewiJ',
       facts: [H3],

@@ -32,17 +32,18 @@ import {
 } from './math';
 import { ObjectView } from './object';
 import {
+  CARD_H,
+  CARD_W,
+  cardPose,
   COLS,
+  delayOf,
   frame,
-  mix,
-  pilePose,
+  gatherPose,
   pose,
   ROWS,
-  rowPose,
-  stackPose,
   tileWork,
-  wallPose,
   type Frame,
+  type Moment,
 } from './poses';
 import type { StageWork } from './types';
 
@@ -112,7 +113,7 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
 
   /* ------------------------------------------------------------ tiles */
 
-  let f: Frame = frame(1.6);
+  let f: Frame = frame(innerWidth, innerHeight);
   let track: Track = makeTrack(innerHeight, count);
   const tiles: Tile[] = [];
   const wallShadow = shadowMaterial();
@@ -129,13 +130,14 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
       tiles.push({ card, col, row, keep: -1, delay: 0 });
     }
   }
+  const still: Moment = { time: 0, gather: 0, spread: 0, stack: 0, shown: 0, count };
   // The tile nearest to the middle of the screen is the one that stays, for each project.
   const kept: Tile[] = works.map((_, k) => {
     let best: Tile | undefined;
     let near = Infinity;
     for (const t of tiles) {
       if (tileWork(t.col, t.row, count) !== k) continue;
-      wallPose(tmp, frame(1.6), t.col, t.row, 0);
+      gatherPose(tmp, frame(1440, 900), still, t.col, t.row, 0, -1);
       const d = Math.hypot(tmp.p.x * 0.7, tmp.p.y);
       if (d < near) [near, best] = [d, t];
     }
@@ -143,10 +145,6 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
     best.keep = k;
     return best;
   });
-  for (const t of tiles) {
-    wallPose(tmp, f, t.col, t.row, 0);
-    t.delay = clamp((tmp.p.x + 14) / 28) * 0.3;
-  }
 
   /* ------------------------------------------------------------ state */
 
@@ -167,6 +165,7 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
   let spin = 0;
   let leaving = -1;
   let leave = 0;
+  let reading = 0; // 1 while the back of the card is up: the neighbours leave you alone with it
   let active = -1;
   let drift = 0;
   let gatherShown = 0;
@@ -223,13 +222,14 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const before = f.tall;
-    f = frame(w / h);
+    f = frame(w, h);
+    for (const t of tiles) t.delay = delayOf(f, t.col, t.row);
     if (before !== f.tall) stackWanted = stackMix = f.tall ? 1 : 0;
     track = makeTrack(h, count);
     root.style.height = `${track.length + h}px`;
-    const units = f.tall ? Math.min(6.2, 10 * f.aspect * 1.05) : 6.4;
+    const units = (f.tall ? Math.min(6.2, 10 * f.aspect * 1.05) : 6.4) * f.k;
     view?.plane.scale.setScalar(units / 2);
-    view?.plane.position.set(0, f.tall ? 1.1 : 0.5, 2);
+    view?.plane.position.set(0, (f.tall ? 1.3 : 0.5) * f.k, 2);
     view?.resize((units / 10) * h, dpr);
     syncModes();
     wake();
@@ -507,10 +507,6 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
   /* ------------------------------------------------------------ frame */
 
   const a = pose();
-  const b = pose();
-  const c = pose();
-  const row = pose();
-  const stack = pose();
   const q = new Quaternion();
   const css = document.documentElement.style;
 
@@ -533,6 +529,8 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
     shown = calm ? target : damp(shown, target, grab?.kind === 'browse' ? 22 : 8.5, dt);
     stackMix = calm ? stackWanted : damp(stackMix, stackWanted, 7, dt);
     object = calm ? objectWanted : damp(object, objectWanted, 7, dt);
+    const over = Math.abs(Math.round(yawTo / Math.PI)) % 2 === 1 ? 1 : 0;
+    reading = calm ? over : damp(reading, over, 6, dt);
     if (leaving >= 0) leave = Math.min(1, leave + dt / 0.5);
     if (!calm && gatherShown < 0.98) drift += dt;
 
@@ -551,41 +549,47 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
     tilt.y = damp(tilt.y, calm ? 0 : pointer.y * free, 6, dt);
 
     /* cards */
+    const moment: Moment = {
+      time: drift,
+      gather: gatherShown,
+      spread: spreadShown,
+      stack: stackMix,
+      shown,
+      count,
+    };
+    // The whole wall leans a little after the pointer.
+    deck.position.set(tilt.x * -0.5 * (1 - gatherShown), tilt.y * 0.3 * (1 - gatherShown), 0);
+    const spreadNow = easeInOut(spreadShown);
     for (const t of tiles) {
       const i = t.keep;
-      wallPose(a, f, t.col, t.row, drift);
-      a.p.x += tilt.x * -0.5;
-      a.p.y += tilt.y * 0.3;
-      const e = easeInOut(clamp(gatherShown * 1.35 - t.delay));
       if (i < 0) {
         // The copies drop away behind the page.
-        t.card.visible = e < 0.995;
+        t.card.visible = gatherShown < 0.98;
         if (!t.card.visible) continue;
-        a.p.z -= e * 16;
-        a.p.y -= e * e * 3;
-        a.s *= 1 - e;
+        gatherPose(a, f, moment, t.col, t.row, t.delay, -1);
         t.card.position.copy(a.p);
         t.card.quaternion.copy(a.q);
         t.card.scale.setScalar(Math.max(a.s, 0.0001));
         continue;
       }
-      const inRow = ring(i - shown, count);
-      const d = stackMix < 0.5 ? inRow : i - shown;
-      pilePose(b, f, i);
-      rowPose(row, f, inRow);
-      stackPose(stack, f, i - shown, i);
-      mix(c, row, stack, smooth(stackMix));
-      mix(a, a, b, e);
-      a.p.z += Math.sin(Math.PI * e) * 3.4;
-      const out = easeInOut(clamp(spreadShown * 1.5 - Math.min(Math.abs(d), 4) * 0.1));
-      mix(a, a, c, out);
-
+      cardPose(a, f, moment, t.col, t.row, t.delay, i);
+      const d = stackMix < 0.5 ? ring(i - shown, count) : i - shown;
       const front = clamp(1 - Math.abs(d));
-      if (front > 0 && out > 0) {
-        q.setFromAxisAngle(Y, (yaw + tilt.x * 0.34) * front * out);
+      if (front > 0 && spreadNow > 0) {
+        const byY = (yaw + tilt.x * 0.34) * front * spreadNow;
+        const byX = (pitch + tilt.y * 0.24) * front * spreadNow;
+        q.setFromAxisAngle(Y, byY);
         a.q.multiply(q);
-        q.setFromAxisAngle(X, (pitch + tilt.y * 0.24) * front * out);
+        q.setFromAxisAngle(X, byX);
         a.q.premultiply(q);
+        // A turning card needs room behind it: it comes closer by as much as its edge goes back.
+        a.p.z +=
+          a.s * (Math.abs(Math.sin(byY)) * (CARD_W / 2) + Math.abs(Math.sin(byX)) * (CARD_H / 2));
+        a.s *= 1 + 0.14 * reading * front;
+      }
+      if (reading > 0.001 && front < 0.5) {
+        a.p.x += Math.sign(d) * reading * reading * 3;
+        a.s *= 1 - smooth(reading);
       }
       if (object > 0.001) {
         // Room for the object: the front card turns to its edge and is gone, the others sink.
@@ -593,12 +597,13 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
         if (front > 0.5) {
           q.setFromAxisAngle(Y, (m * Math.PI) / 2);
           a.q.multiply(q);
+          a.p.z += Math.sin(m * (Math.PI / 2)) * a.s * (CARD_W / 2);
           a.s *= 1 - 0.35 * m;
         } else a.p.y -= m * m * 11;
       }
       if (leaving === i) {
         const m = easeInOut(leave);
-        a.p.lerp(new Vector3(0, 0, 1), m);
+        a.p.lerp(new Vector3(0, 0, 1.5), m);
         a.q.slerp(q.identity(), m);
         a.s += (Math.max((10 * f.aspect) / 4, 10 / 3) * 1.02 - a.s) * m;
       }
@@ -650,7 +655,10 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
     const seen = clamp(inBrowse * 2 - 1);
     browse.style.opacity = String(seen);
     browse.toggleAttribute('inert', seen < 0.5);
+    // The card says its own name while it is being read.
+    const nameSeen = String(1 - smooth(reading));
     names.forEach((n, i) => {
+      n.style.opacity = nameSeen;
       const d = ring(i - shown, count);
       // On the way in only the current name rises; its neighbours wait until it has arrived.
       const near = Math.abs(d) < (inBrowse > 0.98 ? 1.05 : 0.5) && inBrowse > 0.02;
@@ -677,7 +685,10 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
       Math.abs(gatherShown - gTo) + Math.abs(spreadShown - spTo) > 1e-4 ||
       Math.abs(shown - target) > 1e-4 ||
       Math.abs(stackMix - stackWanted) + Math.abs(object - objectWanted) > 1e-3 ||
-      Math.abs(yaw - yawTo) + Math.abs(pitch - pitchTo) > 1e-4 ||
+      Math.abs(yaw - yawTo) +
+        Math.abs(pitch - pitchTo) +
+        (reading > 0.002 && reading < 0.998 ? 1 : 0) >
+        1e-4 ||
       (!calm && Math.abs(tilt.x - pointer.x) + Math.abs(tilt.y - pointer.y) > 1e-3) ||
       Math.abs(paperNow.r - paperTo.r) +
         Math.abs(paperNow.g - paperTo.g) +

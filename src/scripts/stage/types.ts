@@ -9,6 +9,8 @@ export interface StageWork {
   slug: string;
   title: string;
   label: string;
+  /** One line on what it is. */
+  what: string;
   room: string;
   /** The room colour needs light text. */
   dark: boolean;

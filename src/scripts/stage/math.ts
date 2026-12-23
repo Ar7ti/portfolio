@@ -46,15 +46,17 @@ export interface Track {
 }
 
 export function makeTrack(viewport: number, count: number): Track {
-  const step = Math.max(380, viewport * 0.62);
-  const start = viewport * 1.7;
+  // A big screen doesn't need a longer scroll.
+  const base = Math.min(viewport, 900);
+  const step = Math.max(380, base * 0.56);
+  const start = base * 1.7;
   return {
-    gather: viewport * 1.05,
-    spreadFrom: viewport * 1.0,
-    spread: viewport * 0.6,
+    gather: base * 1.05,
+    spreadFrom: base,
+    spread: base * 0.6,
     start,
     step,
-    length: start + step * (count - 1) + viewport * 0.3,
+    length: start + step * (count - 1) + base * 0.3,
   };
 }
 

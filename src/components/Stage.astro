@@ -2,6 +2,7 @@
 import { data } from '../lib/content';
 import type { Work } from '../lib/works';
 import type { StageWork } from '../scripts/stage/types';
+import { plain } from '../lib/rich';
 import Claim from './Claim.astro';
 import Fit from './Fit.astro';
 
@@ -15,6 +16,7 @@ const forScript: StageWork[] = works.map((w) => ({
   slug: w.slug,
   title: w.title,
   label: w.label.text,
+  what: plain(w.oneliner.text),
   room: w.room,
   dark: w.dark,
   cover: `/media/covers/${w.slug}-sm.webp`,
@@ -32,6 +34,7 @@ const ticks = (works.length - 1) * 6 + 1;
   <div class="pin" data-pin>
     <picture class="still" aria-hidden="true">
       <source media="(max-aspect-ratio: 85/100)" srcset="/media/wall-tall.webp" />
+      <source media="(min-width: 1900px)" srcset="/media/wall-wide.webp" />
       <img src="/media/wall.webp" alt="" width="1600" height="1000" fetchpriority="high" />
     </picture>
     <div class="names" aria-hidden="true">
@@ -110,8 +113,19 @@ const ticks = (works.length - 1) * 6 + 1;
               </p>
             </div>
             <div class="acts">
-              <a class="btn" href={w.href} data-open>
-                Open project
+              {w.links[0] && (
+                <a
+                  class="btn"
+                  href={w.links[0].href}
+                  target="_blank"
+                  rel="noopener"
+                  data-facts={w.links[0].facts.join(' ')}
+                >
+                  {w.links[0].label}
+                </a>
+              )}
+              <a class="btn quiet" href={w.href} data-open>
+                Read more
               </a>
               <button
                 class="btn quiet"
@@ -120,9 +134,7 @@ const ticks = (works.length - 1) * 6 + 1;
                 aria-pressed="false"
                 data-nofacts="3D is a word here"
               >
-                <span class="cards-only">
-                  <span class="wide">Take out the </span>3D object
-                </span>
+                <span class="cards-only">3D object</span>
                 <span class="object-only">Back to the card</span>
               </button>
               <button class="btn quiet cards-only" type="button" data-act="turn">
@@ -138,6 +150,8 @@ const ticks = (works.length - 1) * 6 + 1;
 </section>
 
 <script>
+  import { makeTrack } from '../scripts/stage/math';
+
   const root = document.querySelector<HTMLElement>('[data-stage]');
   const html = document.documentElement;
 
@@ -172,7 +186,8 @@ const ticks = (works.length - 1) * 6 + 1;
         });
     };
     // Keep the page as long as the stage will be, so nothing jumps when it starts.
-    root.style.height = `calc(${1.7 + 1 + 0.3} * 100svh + ${root.querySelectorAll('[data-panel]').length - 1} * max(380px, 62svh))`;
+    const track = makeTrack(innerHeight, root.querySelectorAll('[data-panel]').length);
+    root.style.height = `${track.length + innerHeight}px`;
     const events = ['scroll', 'pointerdown', 'pointermove', 'keydown', 'touchstart'] as const;
     for (const e of events) addEventListener(e, begin, { once: true, passive: true });
     const idle = () => {
@@ -188,7 +203,7 @@ const ticks = (works.length - 1) * 6 + 1;
     // "Look through them" scrolls the wall together, at a pace you can watch.
     root.querySelector('a[href="#browse"]')?.addEventListener('click', (ev) => {
       ev.preventDefault();
-      const to = root.offsetTop + innerHeight * 1.7;
+      const to = root.offsetTop + makeTrack(innerHeight, 1).start;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches)
         return scrollTo({ top: to, behavior: 'instant' });
       const from = scrollY;
@@ -225,6 +240,9 @@ const ticks = (works.length - 1) * 6 + 1;
     overflow: clip;
     height: 100svh;
     min-height: 480px;
+
+    /* The same limit as GROUP_H in poses.ts: taller windows get even space above and below. */
+    --low: max(0px, (100svh - 960px) / 2);
   }
 
   canvas,
@@ -255,7 +273,7 @@ const ticks = (works.length - 1) * 6 + 1;
         var(--clear) 150px
       ),
       radial-gradient(
-        ellipse min(1080px, 124svh) 92svh at 0 100%,
+        ellipse min(1000px, 124svh) min(900px, 92svh) at calc(var(--side) + 60px) 100%,
         var(--paper) 46%,
         rgb(236 238 240 / 0.88) 62%,
         rgb(236 238 240 / 0.4) 82%,
@@ -272,9 +290,9 @@ const ticks = (works.length - 1) * 6 + 1;
   .hero {
     position: absolute;
     z-index: 2;
-    inset: auto auto calc(var(--gutter) * 0.9) var(--gutter);
+    inset: auto auto calc(var(--low) + var(--gutter) * 0.9) var(--side);
     container-type: inline-size;
-    width: min(100% - 2 * var(--gutter), 660px, 78svh);
+    width: min(var(--col), 600px, 78svh);
   }
 
   .hero .fit {
@@ -302,11 +320,11 @@ const ticks = (works.length - 1) * 6 + 1;
   /* ---------------------------------------------------------- browsing */
 
   .names {
-    inset: 62px var(--gutter) auto;
+    inset: calc(62px + var(--low)) var(--side) auto;
     overflow: clip;
     container-type: inline-size;
     width: auto;
-    height: calc((100vw - 2 * var(--gutter)) * 0.17);
+    height: calc(var(--col) * 0.17);
     pointer-events: none;
   }
 
@@ -314,7 +332,7 @@ const ticks = (works.length - 1) * 6 + 1;
     position: absolute;
     inset: 0 auto auto 0;
     height: 100%;
-    line-height: calc((100vw - 2 * var(--gutter)) * 0.165);
+    line-height: calc(var(--col) * 0.165);
     visibility: hidden;
     will-change: translate;
   }
@@ -335,13 +353,13 @@ const ticks = (works.length - 1) * 6 + 1;
 
   .views {
     position: absolute;
-    right: var(--gutter);
-    bottom: calc(var(--gutter) * 0.8 + 64px);
+    right: var(--side);
+    bottom: calc(var(--low) + var(--gutter) * 0.8 + 64px);
   }
 
   .ruler {
     position: absolute;
-    bottom: 154px;
+    bottom: calc(154px + var(--low));
     left: 50%;
     width: min(440px, 100% - 2 * var(--gutter));
     height: 44px;
@@ -391,7 +409,7 @@ const ticks = (works.length - 1) * 6 + 1;
 
   .panels {
     position: absolute;
-    inset: auto var(--gutter) calc(var(--gutter) * 0.8);
+    inset: auto var(--side) calc(var(--low) + var(--gutter) * 0.8);
   }
 
   .panel {
@@ -424,7 +442,7 @@ const ticks = (works.length - 1) * 6 + 1;
 
   .acts {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
     justify-content: flex-end;
     gap: 8px;
   }
@@ -496,7 +514,7 @@ const ticks = (works.length - 1) * 6 + 1;
     }
 
     .ruler {
-      bottom: 190px;
+      bottom: 246px;
       left: var(--gutter);
       width: calc(100% - 2 * var(--gutter) - 164px);
       translate: none;
@@ -508,7 +526,7 @@ const ticks = (works.length - 1) * 6 + 1;
 
     .views {
       right: var(--gutter);
-      bottom: 190px;
+      bottom: 246px;
     }
 
     .switch button {
@@ -519,7 +537,7 @@ const ticks = (works.length - 1) * 6 + 1;
       flex-direction: column;
       align-items: stretch;
       gap: 14px;
-      height: 160px;
+      height: 216px;
     }
 
     .about {
@@ -532,12 +550,13 @@ const ticks = (works.length - 1) * 6 + 1;
       display: none;
     }
 
-    .wide {
-      display: none;
+    .acts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
     }
 
-    .acts {
-      flex-wrap: nowrap;
+    [data-object] .acts [data-act='object'] {
+      grid-column: 1 / -1;
     }
 
     .acts .btn {

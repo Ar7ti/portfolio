@@ -54,6 +54,8 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
               <a
                 class:list={['btn', { quiet: i > 0 }]}
                 href={l.href}
+                target="_blank"
+                rel="noopener"
                 data-facts={l.facts.join(' ')}
               >
                 {l.label}
@@ -250,8 +252,8 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
 
     display: flex;
     flex-direction: column;
-    min-height: min(100svh, 1100px);
-    padding: 72px var(--gutter) var(--gutter);
+    min-height: min(100svh, 900px);
+    padding: 72px var(--side) var(--gutter);
   }
 
   .col {
@@ -274,7 +276,7 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
 
   .intro .what {
     max-width: 21em;
-    font-size: clamp(21px, 2vw, 30px);
+    font-size: clamp(21px, 2vw, 27px);
     line-height: 1.3;
   }
 
@@ -308,7 +310,7 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
 
   .object canvas {
     width: 100%;
-    height: max(300px, min(100svh, 1100px) - 220px - 15.5vw);
+    height: max(300px, min(100svh, 900px) - 220px - 0.155 * var(--col));
     object-fit: contain;
     cursor: grab;
     touch-action: pan-y;
@@ -348,7 +350,7 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 24px 40px;
-    padding: clamp(40px, 5vw, 76px) var(--gutter);
+    padding: clamp(40px, 5vw, 76px) var(--side);
   }
 
   dt {
@@ -373,7 +375,7 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
   .shots {
     display: grid;
     gap: clamp(28px, 4vw, 56px);
-    padding-inline: var(--gutter);
+    padding-inline: var(--side);
   }
 
   .shots :is(img, video) {
@@ -385,7 +387,7 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
 
   .shots figure:nth-child(2) {
     justify-self: end;
-    width: min(100%, 62vw);
+    width: min(100%, 780px);
   }
 
   .shots.portrait {
@@ -407,7 +409,7 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
     gap: 36px clamp(28px, 4vw, 64px);
-    padding: clamp(48px, 7vw, 104px) var(--gutter) 0;
+    padding: clamp(48px, 7vw, 104px) var(--side) 0;
   }
 
   .story:has(+ .next) {
@@ -427,7 +429,7 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
   }
 
   .flow {
-    padding: clamp(40px, 5vw, 72px) var(--gutter) 0;
+    padding: clamp(40px, 5vw, 72px) var(--side) 0;
   }
 
   ol {
@@ -457,15 +459,15 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
   }
 
   .stack {
-    padding: clamp(32px, 4vw, 56px) var(--gutter) clamp(56px, 8vw, 120px);
+    padding: clamp(32px, 4vw, 56px) var(--side) clamp(56px, 8vw, 120px);
   }
 
   .next {
     display: grid;
     overflow: hidden;
-    height: clamp(300px, 46vw, 640px);
+    height: clamp(300px, 46vw, 560px);
     gap: 10px;
-    padding: 28px var(--gutter) 0;
+    padding: 28px var(--side) 0;
     align-content: start;
     justify-items: center;
     text-decoration: none;
@@ -481,9 +483,9 @@ const portrait = shots.every((s) => s.info.height > s.info.width);
   }
 
   .next img {
-    width: min(52vw, 760px);
+    width: min(52vw, 600px);
     height: auto;
-    margin-top: -2vw;
+    margin-top: calc(var(--col) * -0.02);
     border-radius: var(--round);
     box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
     transition: translate 0.6s var(--out);

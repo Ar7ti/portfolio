@@ -63,6 +63,7 @@ Status: **V** = verified from an independent or primary source; **S** = self-rep
 | SC11 | Kirill's code in the team repo is Python: `ingest/consumer.py`, `normalize.py`, `writer.py`, `signals/score.py`, `config.py` + tests (repo languages: Python, TypeScript, …) | V | GitHub API, his commits' files, read 2026-11-19 |
 | SC12 | Detector design in `signals/score.py` (team repo, commit 76b9f02): four signal families (content, timing, network, identity), a null-model p-value, organic guards; the verdict (coordinated / likely_organic / insufficient) is a deterministic rule, "not by an LLM" (module docstring). The verdict block, lines 987–1026, is by Ar7ti (git blame); score.py: 8 of 10 commits by Ar7ti | V | GitHub GraphQL blame + commits API, read 2026-11-20 |
 | SC13 | **Built mostly with Claude (Claude Code)**; Codex was barely used. Overrides the tool list in the team README. Never write "Codex" as the build tool | S | per Kirill, 2026-11-20 |
+| SC14 | Demo of the frontend without the live server (simulated cases, labelled in the app): https://shill-or-chill.kirills-portfolio.workers.dev | V | deployed 2026-12-23 from the team repo's `web/public/trackdown`, commit 76b9f02 |
 
 ## Sky Island Tower Defense (Roblox)
 

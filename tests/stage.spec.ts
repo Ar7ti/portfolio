@@ -57,7 +57,7 @@ test('object, lines, stack and turning over', async ({ page }) => {
   await page.getByRole('button', { name: 'Stack' }).click();
   await expect(page.getByRole('button', { name: 'Stack' })).toHaveAttribute('aria-pressed', 'true');
   await panel.getByRole('button', { name: 'Turn over' }).click();
-  await panel.getByRole('link', { name: 'Open project' }).click();
+  await panel.getByRole('link', { name: 'Read more' }).click();
   await expect(page).toHaveURL(/\/work\/shill-or-chill$/, slow);
 });
 

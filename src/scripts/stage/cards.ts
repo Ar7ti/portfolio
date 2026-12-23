@@ -117,6 +117,18 @@ export async function loadTexture(renderer: WebGLRenderer, src: string): Promise
   return t;
 }
 
+function wrapped(g: CanvasRenderingContext2D, text: string, width: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    if (line && g.measureText(`${line} ${word}`).width > width) {
+      lines.push(line);
+      line = word;
+    } else line = line ? `${line} ${word}` : word;
+  }
+  return [...lines, line];
+}
+
 /** The back of a card, drawn once when the card first comes to the front. */
 function backTexture(work: StageWork): CanvasTexture {
   const c = document.createElement('canvas');
@@ -129,26 +141,30 @@ function backTexture(work: StageWork): CanvasTexture {
     g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = ink;
     g.textBaseline = 'alphabetic';
+    // Large type and one subject: this side is for reading.
     g.font = '800 200px Anybody, sans-serif';
-    const w = g.measureText(work.title).width;
-    const size = Math.min(190, (200 * 1120) / w);
+    const size = Math.min(128, (200 * 1120) / g.measureText(work.title).width);
     g.font = `800 ${size}px Anybody, sans-serif`;
     g.fillText(work.title, 80, 80 + size * 0.8);
-    g.font = '500 38px "Schibsted Grotesk", sans-serif';
-    g.fillText(work.label, 80, 80 + size * 0.8 + 76);
-    let y = 470;
+    let y = 80 + size * 0.8 + 88;
+    g.font = '500 48px "Schibsted Grotesk", sans-serif';
+    for (const line of wrapped(g, work.what, 1120)) {
+      g.fillText(line, 80, y);
+      y += 62;
+    }
+    y = 560;
     for (const r of work.results) {
       g.globalAlpha = 0.28;
-      g.fillRect(80, y - 62, 1120, 3);
+      g.fillRect(80, y - 64, 1120, 3);
       g.globalAlpha = 1;
-      g.font = '800 60px Anybody, sans-serif';
+      g.font = '800 62px Anybody, sans-serif';
       g.fillText(r.value, 80, y + 14);
-      g.font = '500 36px "Schibsted Grotesk", sans-serif';
-      g.fillText(r.label, 470, y + 8, 730);
-      y += 124;
+      g.font = '500 42px "Schibsted Grotesk", sans-serif';
+      g.fillText(r.label, 440, y + 10, 760);
+      y += 112;
     }
-    g.font = '500 32px "Schibsted Grotesk", sans-serif';
-    g.fillText(work.stack, 80, 890, 1120);
+    g.font = '500 38px "Schibsted Grotesk", sans-serif';
+    g.fillText(work.label, 80, 896, 1120);
   }
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
