@@ -10,12 +10,14 @@ import {
   Quaternion,
   Raycaster,
   Scene,
+  type Texture,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { Card, deckOf, loadTexture, shadowMaterial } from './cards';
 import {
+  breathe,
   clamp,
   damp,
   easeInOut,
@@ -96,9 +98,17 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
   const deck = new Group();
   scene.add(deck);
 
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const decks = await Promise.all(
     works.map(async (w) => deckOf(w, await loadTexture(renderer, w.cover))),
   );
+
+  // One cover at a time goes to the graphics card.
+  for (const d of decks) {
+    await breathe();
+    renderer.initTexture(d.front.uniforms['map']?.value as Texture);
+  }
+  await breathe();
 
   /* ------------------------------------------------------------ tiles */
 
@@ -193,11 +203,11 @@ export async function startStage(root: HTMLElement): Promise<() => void> {
   }
 
   function needView(): Promise<ObjectView> {
-    viewSoon ??= Promise.resolve().then(() => {
-      view = new ObjectView(renderer);
-      scene.add(view.plane);
+    viewSoon ??= ObjectView.create(renderer).then((v) => {
+      view = v;
+      scene.add(v.plane);
       size();
-      return view;
+      return v;
     });
     return viewSoon;
   }

@@ -19,6 +19,7 @@ export const isDark = (hex: string) =>
 export async function works(): Promise<Work[]> {
   const all = await getCollection('works');
   return all
+    .filter((e) => !e.data.hidden)
     .sort((a, b) => a.data.order - b.data.order)
     .map((e) => ({ ...e.data, slug: e.id, href: `/work/${e.id}`, dark: isDark(e.data.room) }));
 }

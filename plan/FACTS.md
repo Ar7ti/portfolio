@@ -155,6 +155,8 @@ Status: **V** = verified from an independent or primary source; **S** = self-rep
 
 ## YouTube: Sharky_blox (@Sharky_main)
 
+> 2026-12-23: YouTube removed the channel ("violated our Community Guidelines"); all its links, ST13 included, are dead. Nothing below may be shown until Kirill decides.
+
 | # | Fact | Status | Source |
 |---|---|---|---|
 | YT1 | 9.95K subscribers, 33 videos (Shorts) | V | channel page header, read 2026-11-19 |
@@ -207,4 +209,4 @@ Numbers on the site carry an "as of <date>" stamp.
 | JF3 | Astro, TypeScript, GSAP, Playwright, Cloudflare Workers; repo history from 2026-12-11 | V | repo README, PLAN.md, `git log` |
 | AG1 | Arvaa vuosi, Neon Ascent and jegosin.fi are written by AI coding agents from Kirill's specs and rules, like this site | V | `AGENTS.md` / `CLAUDE.md` and specs in each repo |
 | OB1 | 3D objects on this site. Taken from the projects: Peppermint Pig and Glacier Shark (Throw Treats), the bear (Arvaa vuosi), the flying car (Neon Ascent). Made for this site with `art/objects.py`: megaphone, sky island, gift tower, radar buoy, suitcase, penguin, corner shop | V | `art/`, `public/media/objects` |
-| SH1 | The showcase holds 11 projects | V | count of `src/content/works` |
+| SH1 | The showcase holds 10 projects | V | count of `src/content/works` without `hidden` ones |

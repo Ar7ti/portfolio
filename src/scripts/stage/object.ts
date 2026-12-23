@@ -25,6 +25,7 @@ import {
   WebGLRenderTarget,
   type WebGLRenderer,
 } from 'three';
+import { breathe } from './math';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -52,16 +53,13 @@ export class ObjectView {
   private wanted = '';
   private size = 0;
 
-  constructor(private readonly renderer: WebGLRenderer) {
+  private constructor(private readonly renderer: WebGLRenderer) {
     this.colour = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 });
     this.colour.texture.minFilter = LinearFilter;
     this.shape = new WebGLRenderTarget(4, 4, { type: HalfFloatType });
     this.shape.texture.minFilter = this.shape.texture.magFilter = NearestFilter;
 
-    const pmrem = new PMREMGenerator(renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.62;
-    pmrem.dispose();
     const key = new DirectionalLight('#fff6ea', 1.75);
     key.position.set(-3, 5, 5);
     const rim = new DirectionalLight('#dbe8ff', 0.9);
@@ -177,6 +175,19 @@ export class ObjectView {
     (this.plane.material.uniforms['ink']?.value as Color).set(ink);
   }
 
+  /** In steps with pauses, because every step is heavy on a phone. */
+  static async create(renderer: WebGLRenderer): Promise<ObjectView> {
+    const view = new ObjectView(renderer);
+    const room = new RoomEnvironment();
+    await renderer.compileAsync(room, view.camera).catch(() => undefined);
+    const pmrem = new PMREMGenerator(renderer);
+    await breathe();
+    view.scene.environment = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 128 }).texture;
+    pmrem.dispose();
+    await breathe();
+    return view;
+  }
+
   preload(src: string): Promise<Object3D> {
     let got = this.cache.get(src);
     if (!got) {
@@ -216,7 +227,8 @@ export class ObjectView {
       if (low) low.value = o.userData['low'];
       if (tall) tall.value = o.userData['tall'];
     }
-    return true;
+    await this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
+    return this.wanted === src;
   }
 
   get ready() {

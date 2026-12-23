@@ -14,6 +14,14 @@ export const damp = (a: number, b: number, rate: number, dt: number) =>
   lerp(a, b, 1 - Math.exp(-rate * dt));
 export const wrap = (v: number, size: number) => ((v % size) + size) % size;
 
+/** Lets the browser breathe between two heavy steps, so starting the 3D never blocks a tap. */
+export const breathe = () =>
+  new Promise<void>((done) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => done();
+    port2.postMessage(0);
+  });
+
 /** Signed distance on a ring of `n`: the last item is one step before the first. */
 export const ring = (d: number, n: number) => wrap(d + n / 2, n) - n / 2;
 

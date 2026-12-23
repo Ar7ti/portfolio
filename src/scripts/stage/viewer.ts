@@ -1,6 +1,6 @@
 /** The object on a project page: same drawing as on the stage, on its own small canvas. */
 import { OrthographicCamera, Scene, WebGLRenderer } from 'three';
-import { clamp, damp, smooth } from './math';
+import { breathe, clamp, damp, smooth } from './math';
 import { ObjectView } from './object';
 
 export async function startViewer(root: HTMLElement): Promise<void> {
@@ -13,7 +13,9 @@ export async function startViewer(root: HTMLElement): Promise<void> {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 10);
   camera.position.z = 5;
-  const view = new ObjectView(renderer);
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  await breathe();
+  const view = await ObjectView.create(renderer);
   scene.add(view.plane);
   view.paint(room, ink);
 

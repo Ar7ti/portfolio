@@ -50,4 +50,3 @@ links:
       facts: [ST1],
     }
   - { label: Read the code, href: 'https://github.com/Ar7ti/sky-island-td-showcase', facts: [ST12] }
-  - { label: Watch the Short, href: 'https://www.youtube.com/watch?v=A1qP2T8bpHE', facts: [ST13] }

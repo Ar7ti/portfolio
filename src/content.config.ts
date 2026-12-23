@@ -55,6 +55,8 @@ const works = defineCollection({
   schema: sourced(
     z.strictObject({
       order: z.number().int(),
+      /** Kept in the repository but not on the site. */
+      hidden: z.boolean().default(false),
       title: z.string(),
       /** For the list, when the title is long. */
       short: z.string().optional(),

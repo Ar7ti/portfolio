@@ -25,6 +25,7 @@ const {
 } = Astro.props;
 const ogTitle = Astro.props.title ?? site.og.title;
 const ogText = Astro.props.description ?? site.og.description.text;
+const home = Astro.url.pathname.replace(/index(\.html)?$/, '') === '/';
 const url = new URL(
   Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/^$/, '/'),
   Astro.site,
@@ -67,8 +68,8 @@ const url = new URL(
     </script>
   </head>
   <body>
-    <a class="btn skip" href="/#list">
-      Skip to the list of projects
+    <a class="btn skip" href={home ? '#list' : '#main'}>
+      {home ? 'Skip to the list of projects' : 'Skip the menu'}
     </a>
     <header class="top" style={`--top-ink: ${ink}`}>
       <a class="me" href="/">
@@ -80,7 +81,7 @@ const url = new URL(
         <a href="#contact">Contact</a>
       </nav>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
   </body>

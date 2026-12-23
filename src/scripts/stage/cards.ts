@@ -102,25 +102,19 @@ function shadowMaterial(): ShaderMaterial {
   });
 }
 
-export function loadTexture(renderer: WebGLRenderer, src: string): Promise<Texture> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => {
-      const t = new Texture(img);
-      t.colorSpace = SRGBColorSpace;
-      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      t.minFilter = LinearMipmapLinearFilter;
-      t.magFilter = LinearFilter;
-      t.needsUpdate = true;
-      img.decode?.().then(
-        () => resolve(t),
-        () => resolve(t),
-      );
-    };
-    img.onerror = () => reject(new Error(`cover not found: ${src}`));
-    img.src = src;
-  });
+export async function loadTexture(renderer: WebGLRenderer, src: string): Promise<Texture> {
+  const res = await fetch(src);
+  if (!res.ok) throw new Error(`cover not found: ${src}`);
+  // Decoded and turned the right way up away from the main thread.
+  const image = await createImageBitmap(await res.blob(), { imageOrientation: 'flipY' });
+  const t = new Texture(image);
+  t.flipY = false;
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  t.minFilter = LinearMipmapLinearFilter;
+  t.magFilter = LinearFilter;
+  t.needsUpdate = true;
+  return t;
 }
 
 /** The back of a card, drawn once when the card first comes to the front. */

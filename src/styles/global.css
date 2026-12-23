@@ -217,3 +217,7 @@ button {
     navigation: none;
   }
 }
+
+main:focus {
+  outline: none;
+}

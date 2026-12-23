@@ -141,13 +141,20 @@ const ticks = (works.length - 1) * 6 + 1;
   const root = document.querySelector<HTMLElement>('[data-stage]');
   const html = document.documentElement;
 
-  /** A software renderer would only make the page stutter: it starts on demand, not on load. */
-  function software(): boolean {
-    const gl = document.createElement('canvas').getContext('webgl2');
+  /**
+   * A software renderer would only make the page stutter: it starts on demand, not on load.
+   * Asks the stage's own canvas, so the context made here is the one the stage uses.
+   */
+  function software(canvas: HTMLCanvasElement | null | undefined): boolean {
+    const gl = canvas?.getContext('webgl2', {
+      alpha: true,
+      antialias: true,
+      stencil: false,
+      powerPreference: 'high-performance',
+    });
     if (!gl) return true;
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
     return /swiftshader|llvmpipe|software|basic render/i.test(name);
   }
 
@@ -169,7 +176,7 @@ const ticks = (works.length - 1) * 6 + 1;
     const events = ['scroll', 'pointerdown', 'pointermove', 'keydown', 'touchstart'] as const;
     for (const e of events) addEventListener(e, begin, { once: true, passive: true });
     const idle = () => {
-      if (scrollY > 0 || !software()) begin();
+      if (scrollY > 0 || !software(root.querySelector('canvas'))) begin();
     };
     const soon = () =>
       'requestIdleCallback' in window

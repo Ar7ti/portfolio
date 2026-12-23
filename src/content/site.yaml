@@ -12,7 +12,7 @@ site:
   hero:
     h1: [Everything, I’ve built]
     line:
-      { text: '**Kirill Jegosin.** 11 projects: games, AI tools and websites.', facts: [SH1, P1] }
+      { text: '**Kirill Jegosin.** 10 projects: games, AI tools and websites.', facts: [SH1, P1] }
     start: Look through them
     all: See the list
   list:

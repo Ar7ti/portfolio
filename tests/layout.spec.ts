@@ -70,6 +70,7 @@ test('the list can be filtered by kind', async ({ page }) => {
   await page.goto('/');
   const rows = page.locator('.rows > li');
   await expect(rows).toHaveCount(WORKS.length);
+  await expect(page.locator('.hero .line')).toContainText(`${WORKS.length} projects`);
   await page.getByRole('button', { name: 'Games' }).click();
   await expect(page.getByRole('button', { name: 'Games' })).toHaveAttribute('aria-pressed', 'true');
   await expect(rows.filter({ visible: true })).toHaveCount(5);

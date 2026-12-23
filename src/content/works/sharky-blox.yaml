@@ -1,4 +1,6 @@
-order: 10
+order: 11
+# YouTube removed the channel (seen 2026-12-23): its links are dead and the numbers can't be checked.
+hidden: true
 title: Sharky_blox
 kind: video
 label: { text: 'YouTube · Solo · since 2023', facts: [P8, YT1] }
