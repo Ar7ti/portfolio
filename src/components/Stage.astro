@@ -233,6 +233,10 @@ const ticks = (works.length - 1) * 6 + 1;
     background: var(--stage-paper, var(--paper));
     color: var(--stage-ink, var(--ink));
   }
+  /* Until the script sets the real height: keeps the list, and its lazy covers, far from the first screen. */
+  :global(.stage-on) .stage {
+    height: calc(100svh + 3600px);
+  }
 
   .pin {
     position: sticky;
