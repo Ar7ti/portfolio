@@ -63,6 +63,7 @@ Status: **V** = verified from an independent or primary source; **S** = self-rep
 | SC11 | Kirill's code in the team repo is Python: `ingest/consumer.py`, `normalize.py`, `writer.py`, `signals/score.py`, `config.py` + tests (repo languages: Python, TypeScript, …) | V | GitHub API, his commits' files, read 2026-11-19 |
 | SC12 | Detector design in `signals/score.py` (team repo, commit 76b9f02): four signal families (content, timing, network, identity), a null-model p-value, organic guards; the verdict (coordinated / likely_organic / insufficient) is a deterministic rule, "not by an LLM" (module docstring). The verdict block, lines 987–1026, is by Ar7ti (git blame); score.py: 8 of 10 commits by Ar7ti | V | GitHub GraphQL blame + commits API, read 2026-11-20 |
 | SC13 | **Built mostly with Claude (Claude Code)**; Codex was barely used. Overrides the tool list in the team README. Never write "Codex" as the build tool | S | per Kirill, 2026-11-20 |
+| SC14 | Demo of the frontend without the live server (simulated cases, labelled in the app): https://shill-or-chill.kirills-portfolio.workers.dev | V | deployed 2026-12-23 from the team repo's `web/public/trackdown`, commit 76b9f02 |
 
 ## Sky Island Tower Defense (Roblox)
 
@@ -155,6 +156,8 @@ Status: **V** = verified from an independent or primary source; **S** = self-rep
 
 ## YouTube: Sharky_blox (@Sharky_main)
 
+> 2026-12-23: YouTube removed the channel ("violated our Community Guidelines"); all its links, ST13 included, are dead. Nothing below may be shown until Kirill decides.
+
 | # | Fact | Status | Source |
 |---|---|---|---|
 | YT1 | 9.95K subscribers, 33 videos (Shorts) | V | channel page header, read 2026-11-19 |
@@ -180,3 +183,31 @@ Numbers on the site carry an "as of <date>" stamp.
 
 ## Banned (no source)
 "1000+ hours coding", "20+ technologies", "∞ ideas", "4+ months shipping" (old site). Never use.
+
+## Projects added for the showcase (2026-12-23)
+
+| # | Fact | Status | Source |
+|---|---|---|---|
+| AV1 | Arvaa vuosi: a daily game, guess the year of old Finnish photos. Live at https://arvaa-vuosi.kirills-portfolio.workers.dev (HTTP 200) | V | fetched 2026-12-23; repo README |
+| AV2 | Began as a school assignment (one HTML file), rebuilt as a product. Repo history 2026-12-16 → 2026-12-23, single author | V | repo README, `docs/origin/Lopputyo.html`, `git log` |
+| AV3 | Five photos a day, the same for everyone; the player sets a lens over the years and its width; ±2 years pays 900 points, ±10 pays 450 | V | repo README |
+| AV4 | 41 models sculpted by code in Blender (`art/`), about 25,000 triangles per figure | V | README; 41 full-size GLB files in `public/figures`, counted 2026-12-23 |
+| AV5 | The server scores every guess; years never reach the browser before the answer. One Cloudflare Worker with D1, a Durable Object per party room | V | README; repo AGENTS.md invariants |
+| AV6 | Photos: public domain, CC0 or CC BY 4.0 records from Finna, each with an exact year | V | README, `docs/PHOTOS.md` |
+| AV7 | React 19, TypeScript, Tailwind, three.js, Motion, Cloudflare Workers + D1, Blender | V | README |
+| NA1 | Neon Ascent: a browser climb through a cyberpunk city, alone or with friends. Live at https://neon-ascent.kirills-portfolio.workers.dev (HTTP 200) | V | fetched 2026-12-23; repo README |
+| NA2 | 803 metres from the street to the summit; classic mode has no checkpoints | V | README; the live menu says "803 metres up" |
+| NA3 | An automated check proves with the game's real controller that every one of 527 jumps is possible | V | README (`npm run check`), docs/SPEC.md "Course" |
+| NA4 | TypeScript, Three.js, Vite; Cloudflare Worker + Durable Object with SQLite; movement code shared by client, server and tests; models built by Blender scripts | V | README, docs/SPEC.md, docs/CREDITS.md |
+| NA5 | Repo: 34 commits, all by Kirill Jegosin, Dec 2026 | V | `git log`, 2026-12-23 |
+| JP1 | Joulupelit: four Christmas arcade games for a school hallway kiosk with a shared top-10. Live at https://joulupelit.kirills-portfolio.workers.dev (HTTP 200) | V | fetched 2026-12-23; https://github.com/Ar7ti/joulupelit README |
+| JP2 | Every game is one HTML file with a canvas, no libraries; Cloudflare Worker + D1 for scores | V | README |
+| JP3 | Anti-cheat: signed run tokens, the server's clock, plausibility limits, one result per run | V | README "Anti-cheat" |
+| JP4 | Idle kiosk: a bot plays the game behind the title; without input the game resets itself | V | README "Built for a kiosk" |
+| JP5 | "Game design, code and the shared leaderboard by Kirill Jegosin, built with Claude Code. The menu art was generated with the ChatGPT image model"; Dec 2026 | V | README "Credits"; commit dates 2026-12-08/09 |
+| JF1 | jegosin.fi: Kirill's own service, websites and pickup-ordering pages for local businesses in Forssa and Humppila. Live, Finnish and English | V | https://jegosin.fi (HTTP 200, 2026-12-23); repo README |
+| JF2 | Three demo sites on it, labelled as demos: pizzeria pickup ordering, barber booking, car service | V | https://jegosin.fi/en/work, 2026-12-23 |
+| JF3 | Astro, TypeScript, GSAP, Playwright, Cloudflare Workers; repo history from 2026-12-11 | V | repo README, PLAN.md, `git log` |
+| AG1 | Arvaa vuosi, Neon Ascent and jegosin.fi are written by AI coding agents from Kirill's specs and rules, like this site | V | `AGENTS.md` / `CLAUDE.md` and specs in each repo |
+| OB1 | 3D objects on this site. Taken from the projects: Peppermint Pig and Glacier Shark (Throw Treats), the bear (Arvaa vuosi), the flying car (Neon Ascent). Made for this site with `art/objects.py`: megaphone, sky island, gift tower, radar buoy, suitcase, penguin, corner shop | V | `art/`, `public/media/objects` |
+| SH1 | The showcase holds 10 projects | V | count of `src/content/works` without `hidden` ones |

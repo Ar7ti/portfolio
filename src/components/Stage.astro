@@ -1,0 +1,572 @@
+---
+import { data } from '../lib/content';
+import type { Work } from '../lib/works';
+import type { StageWork } from '../scripts/stage/types';
+import { plain } from '../lib/rich';
+import Claim from './Claim.astro';
+import Fit from './Fit.astro';
+
+interface Props {
+  works: Work[];
+}
+const { works } = Astro.props;
+const { hero } = await data('site', 'site');
+
+const forScript: StageWork[] = works.map((w) => ({
+  slug: w.slug,
+  title: w.title,
+  label: w.label.text,
+  what: plain(w.oneliner.text),
+  room: w.room,
+  dark: w.dark,
+  cover: `/media/covers/${w.slug}-sm.webp`,
+  coverLarge: `/media/covers/${w.slug}-lg.webp`,
+  href: w.href,
+  results: w.results.map(({ value, label }) => ({ value, label })),
+  stack: w.stack?.items.join(' · ') ?? '',
+  object: { src: `/media/objects/${w.object.src}.glb`, turn: w.object.turn },
+}));
+const ticks = (works.length - 1) * 6 + 1;
+---
+
+<section class="stage" id="work" data-stage aria-label="Projects, one by one">
+  <script type="application/json" data-works is:inline set:html={JSON.stringify(forScript)} />
+  <div class="pin" data-pin>
+    <picture class="still" aria-hidden="true">
+      <source media="(max-aspect-ratio: 85/100)" srcset="/media/wall-tall.webp" />
+      <source media="(min-width: 1900px)" srcset="/media/wall-wide.webp" />
+      <img src="/media/wall.webp" alt="" width="1600" height="1000" fetchpriority="high" />
+    </picture>
+    <div class="names" aria-hidden="true">
+      {works.map((w) => (
+        <Fit text={w.title} class="name" data-name />
+      ))}
+    </div>
+    <canvas aria-hidden="true"></canvas>
+
+    <div class="clear" data-clear></div>
+    <div class="hero" data-hero>
+      <h1>
+        {hero.h1.map((line, i) => (
+          <Fragment>
+            {i > 0 && ' '}
+            <Fit text={line} />
+          </Fragment>
+        ))}
+      </h1>
+      <Claim class="line" claim={hero.line} />
+      <p class="go">
+        <a class="btn js-only" href="#browse">
+          {hero.start}
+        </a>
+        <a class="btn quiet" href="#list">
+          {hero.all}
+        </a>
+      </p>
+    </div>
+
+    <div class="browse" data-browse inert>
+      <div class="views">
+        <div class="switch cards-only" role="group" aria-label="Arrangement">
+          <button type="button" data-mode="row" aria-pressed="true">
+            Row
+          </button>
+          <button type="button" data-mode="stack" aria-pressed="false">
+            Stack
+          </button>
+        </div>
+        <div class="switch object-only" role="group" aria-label="Drawing">
+          <button type="button" data-mode="colour" aria-pressed="true">
+            Colour
+          </button>
+          <button type="button" data-mode="lines" aria-pressed="false">
+            Lines
+          </button>
+        </div>
+      </div>
+
+      <div class="ruler">
+        <div class="ticks" aria-hidden="true">
+          {Array.from({ length: ticks }, (_, i) => (
+            <i data-tick class:list={{ big: i % 6 === 0 }} />
+          ))}
+        </div>
+        <input
+          type="range"
+          min="0"
+          max={works.length - 1}
+          step="1"
+          value="0"
+          aria-label="Project"
+          data-range
+        />
+      </div>
+
+      <div class="panels">
+        {works.map((w) => (
+          <div class="panel" data-panel>
+            <div class="about">
+              <p class="title">{w.title}</p>
+              <Claim class="what" claim={w.oneliner} />
+              <p class="note" data-facts={w.object.facts.join(' ')}>
+                <b>{w.object.name}.</b> {w.object.note}
+              </p>
+            </div>
+            <div class="acts">
+              {w.links[0] && (
+                <a
+                  class="btn"
+                  href={w.links[0].href}
+                  target="_blank"
+                  rel="noopener"
+                  data-facts={w.links[0].facts.join(' ')}
+                >
+                  {w.links[0].label}
+                </a>
+              )}
+              <a class="btn quiet" href={w.href} data-open>
+                Read more
+              </a>
+              <button
+                class="btn quiet"
+                type="button"
+                data-act="object"
+                aria-pressed="false"
+                data-nofacts="3D is a word here"
+              >
+                <span class="cards-only">3D object</span>
+                <span class="object-only">Back to the card</span>
+              </button>
+              <button class="btn quiet cards-only" type="button" data-act="turn">
+                Turn over
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="vh" aria-live="polite" data-live></p>
+  </div>
+</section>
+
+<script>
+  import { makeTrack } from '../scripts/stage/math';
+
+  const root = document.querySelector<HTMLElement>('[data-stage]');
+  const html = document.documentElement;
+
+  /**
+   * A software renderer would only make the page stutter: it starts on demand, not on load.
+   * Asks the stage's own canvas, so the context made here is the one the stage uses.
+   */
+  function software(canvas: HTMLCanvasElement | null | undefined): boolean {
+    const gl = canvas?.getContext('webgl2', {
+      alpha: true,
+      antialias: true,
+      stencil: false,
+      powerPreference: 'high-performance',
+    });
+    if (!gl) return true;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+  }
+
+  if (root && html.classList.contains('stage-on')) {
+    let begun = false;
+    const begin = () => {
+      if (begun) return;
+      begun = true;
+      import('../scripts/stage/stage')
+        .then((m) => m.startStage(root))
+        .catch((error: unknown) => {
+          console.warn('The 3D stage is off:', error);
+          html.classList.remove('stage-on');
+          root.style.height = '';
+        });
+    };
+    // Keep the page as long as the stage will be, so nothing jumps when it starts.
+    const track = makeTrack(innerHeight, root.querySelectorAll('[data-panel]').length);
+    root.style.height = `${track.length + innerHeight}px`;
+    const events = ['scroll', 'pointerdown', 'pointermove', 'keydown', 'touchstart'] as const;
+    for (const e of events) addEventListener(e, begin, { once: true, passive: true });
+    const idle = () => {
+      if (scrollY > 0 || !software(root.querySelector('canvas'))) begin();
+    };
+    const soon = () =>
+      'requestIdleCallback' in window
+        ? requestIdleCallback(idle, { timeout: 1200 })
+        : setTimeout(idle, 200);
+    if (document.readyState === 'complete') soon();
+    else addEventListener('load', soon);
+
+    // "Look through them" scrolls the wall together, at a pace you can watch.
+    root.querySelector('a[href="#browse"]')?.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const to = root.offsetTop + makeTrack(innerHeight, 1).start;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+        return scrollTo({ top: to, behavior: 'instant' });
+      const from = scrollY;
+      const t0 = performance.now();
+      let stop = false;
+      const halt = () => (stop = true);
+      addEventListener('wheel', halt, { once: true, passive: true });
+      addEventListener('touchstart', halt, { once: true, passive: true });
+      const run = (now: number) => {
+        if (stop) return;
+        const t = Math.min(1, (now - t0) / 1900);
+        scrollTo({
+          top: from + (to - from) * (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
+          behavior: 'instant',
+        });
+        if (t < 1) requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
+    });
+  }
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    min-height: 100svh;
+    background: var(--stage-paper, var(--paper));
+    color: var(--stage-ink, var(--ink));
+  }
+  /* Until the script sets the real height: keeps the list, and its lazy covers, far from the first screen. */
+  :global(.stage-on) .stage {
+    height: calc(100svh + 3600px);
+  }
+
+  .pin {
+    position: sticky;
+    top: 0;
+    overflow: clip;
+    height: 100svh;
+    min-height: 480px;
+
+    /* The same limit as GROUP_H in poses.ts: taller windows get even space above and below. */
+    --low: max(0px, (100svh - 960px) / 2);
+  }
+
+  canvas,
+  .still,
+  .still img,
+  .names,
+  .browse {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .still img {
+    object-fit: cover;
+  }
+
+  /* The wall is background: it clears towards the title, and a little under the menu. */
+  .clear {
+    --clear: rgb(236 238 240 / 0);
+
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        rgb(236 238 240 / 0.94) 20px,
+        rgb(236 238 240 / 0.7) 62px,
+        var(--clear) 150px
+      ),
+      radial-gradient(
+        ellipse min(1000px, 124svh) min(900px, 92svh) at calc(var(--side) + 60px) 100%,
+        var(--paper) 46%,
+        rgb(236 238 240 / 0.88) 62%,
+        rgb(236 238 240 / 0.4) 82%,
+        var(--clear)
+      );
+    pointer-events: none;
+  }
+
+  :global(.stage-on) [data-ready] .still,
+  :global(.stage-on) .stage[data-ready] .still {
+    visibility: hidden;
+  }
+
+  .hero {
+    position: absolute;
+    z-index: 2;
+    inset: auto auto calc(var(--low) + var(--gutter) * 0.9) var(--side);
+    container-type: inline-size;
+    width: min(var(--col), 600px, 78svh);
+  }
+
+  .hero .fit {
+    line-height: 0.97;
+  }
+
+  .line {
+    margin-top: 22px;
+    font-size: clamp(18px, 1.5vw, 22px);
+    line-height: 1.35;
+  }
+
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  :global(html:not(.stage-on)) .js-only,
+  :global(html:not(.stage-on)) .browse {
+    display: none;
+  }
+
+  /* ---------------------------------------------------------- browsing */
+
+  .names {
+    inset: calc(62px + var(--low)) var(--side) auto;
+    overflow: clip;
+    container-type: inline-size;
+    width: auto;
+    height: calc(var(--col) * 0.17);
+    pointer-events: none;
+  }
+
+  .name {
+    position: absolute;
+    inset: 0 auto auto 0;
+    height: 100%;
+    line-height: calc(var(--col) * 0.165);
+    visibility: hidden;
+    will-change: translate;
+  }
+
+  .browse {
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .browse :is(a, button, input, .switch) {
+    pointer-events: auto;
+  }
+
+  .browse[inert] :is(a, button, input, .switch) {
+    pointer-events: none;
+  }
+
+  .views {
+    position: absolute;
+    right: var(--side);
+    bottom: calc(var(--low) + var(--gutter) * 0.8 + 64px);
+  }
+
+  .ruler {
+    position: absolute;
+    bottom: calc(154px + var(--low));
+    left: 50%;
+    width: min(440px, 100% - 2 * var(--gutter));
+    height: 44px;
+    translate: -50%;
+  }
+
+  .ticks {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 30px;
+  }
+
+  .ticks i {
+    width: 1px;
+    height: 100%;
+    background: currentColor;
+    opacity: 0.35;
+    transform-origin: bottom;
+  }
+
+  .ticks .big {
+    opacity: 0.7;
+  }
+
+  .ticks [data-now] {
+    width: 3px;
+    margin-inline: -1px;
+    opacity: 1;
+  }
+
+  .ruler input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .ruler:has(input:focus-visible) {
+    outline: 3px solid currentColor;
+    outline-offset: 6px;
+    border-radius: 6px;
+  }
+
+  .panels {
+    position: absolute;
+    inset: auto var(--side) calc(var(--low) + var(--gutter) * 0.8);
+  }
+
+  .panel {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    position: absolute;
+    inset: auto 0 0;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+
+  .panel[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.35s 0.08s;
+  }
+
+  .about {
+    max-width: 25em;
+    line-height: 1.4;
+  }
+
+  .title {
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .acts {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .acts .btn:not(.quiet) {
+    --btn: var(--stage-ink, var(--ink));
+    --btn-text: var(--stage-paper, var(--paper));
+  }
+
+  .object-only,
+  .note,
+  [data-object] .cards-only,
+  [data-object] :global(.what) {
+    display: none;
+  }
+
+  [data-object] :is(span.object-only, .note) {
+    display: block;
+  }
+
+  [data-object] .switch.object-only {
+    display: inline-flex;
+  }
+
+  /* ---------------------------------------------------------- hands */
+
+  :global(.stage-on) .pin {
+    touch-action: pan-y;
+  }
+
+  .pin[data-over='card'],
+  .pin[data-over='object'] {
+    cursor: grab;
+  }
+
+  .pin[data-over='side'] {
+    cursor: pointer;
+  }
+
+  .pin[data-grabbing] {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .pin[data-leaving] :is(.browse, .names) {
+    opacity: 0 !important;
+    transition: opacity 0.2s;
+  }
+
+  /* ---------------------------------------------------------- phones and upright windows */
+
+  @media (max-width: 900px), (max-aspect-ratio: 85/100) {
+    .hero {
+      width: min(100% - 2 * var(--gutter), 560px);
+    }
+
+    .clear {
+      background:
+        linear-gradient(
+          rgb(236 238 240 / 0.94) 20px,
+          rgb(236 238 240 / 0.7) 62px,
+          var(--clear) 140px
+        ),
+        linear-gradient(to top, var(--paper) 38%, rgb(236 238 240 / 0.85) 46%, var(--clear) 66%);
+    }
+
+    .names {
+      top: 74px;
+    }
+
+    .ruler {
+      bottom: 246px;
+      left: var(--gutter);
+      width: calc(100% - 2 * var(--gutter) - 164px);
+      translate: none;
+    }
+
+    .ticks i:not(.big):nth-child(even) {
+      display: none;
+    }
+
+    .views {
+      right: var(--gutter);
+      bottom: 246px;
+    }
+
+    .switch button {
+      padding-inline: 14px;
+    }
+
+    .panel {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      height: 216px;
+    }
+
+    .about {
+      flex: 1;
+      max-width: 34em;
+      font-size: 17px;
+    }
+
+    .title {
+      display: none;
+    }
+
+    .acts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    [data-object] .acts [data-act='object'] {
+      grid-column: 1 / -1;
+    }
+
+    .acts .btn {
+      flex: 1 1 auto;
+      padding-inline: 10px;
+      font-size: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+order: 8
+title: Joulupelit
+kind: game
+label: { text: 'School kiosk · Solo with Claude Code · Dec 2026', facts: [JP1, JP5] }
+oneliner:
+  text: Four Christmas arcade games for a school hallway. **Walk past, play, leave your name on the list.**
+  facts: [JP1]
+result: { text: Live in the browser, facts: [JP1] }
+room: '#0f6b4a'
+object:
+  {
+    src: gift-tower,
+    name: Gift tower,
+    turn: 24,
+    note: 'From the first game, Lahjatorni. Modelled for this page.',
+    facts: [OB1],
+  }
+results:
+  - { value: '4', label: 'games, each a single HTML file', facts: [JP1, JP2] }
+  - { value: '0', label: libraries in the games, facts: [JP2] }
+  - { value: Top 10, label: shared by every screen, facts: [JP1] }
+stack: { items: [JavaScript, Canvas, Cloudflare Workers, D1], facts: [JP2] }
+media:
+  - src: /media/projects/joulupelit
+    alt: "The menu of Christmas Games with four illustrated cards: Gift Tower, Santa's Flight, Snowball Duel and Elf Factory."
+    caption:
+      { text: 'The menu. Its art was made with an image model and picked by hand.', facts: [JP5] }
+blocks:
+  - lead: Built for a hallway
+    text: Nobody explains a kiosk. When it's idle, **a bot plays the game** behind the title, and a forgotten round resets itself.
+    facts: [JP4]
+  - lead: Hard to cheat
+    text: Every run gets a **signed token** and the server's own clock checks whether a score is possible.
+    facts: [JP3]
+links:
+  - {
+      label: Play in the browser,
+      href: 'https://joulupelit.kirills-portfolio.workers.dev',
+      facts: [JP1],
+    }
+  - { label: Code, href: 'https://github.com/Ar7ti/joulupelit', facts: [JP1] }

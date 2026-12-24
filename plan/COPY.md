@@ -1,5 +1,7 @@
 # COPY
 
+> 2026-12-23: this is the copy of the first version of the site. The showcase keeps its copy in `src/content/`; facts are still in `FACTS.md`.
+
 Status: **draft 3**. All copy approved by Kirill except the CV. Hero and case 01 approved by Kirill (2026-11-19). Everything else waits for review.
 Every claim carries its FACTS.md id in `[brackets]`; brackets never ship. `⚠` = needs Kirill's answer before build.
 Mock of every section: `concepts/f-full-copy.html` on branch `concepts/prototypes`.

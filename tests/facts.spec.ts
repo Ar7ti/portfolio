@@ -1,17 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { factIds } from '../src/content/facts';
+import { PAGES } from './pages';
 
 // Every number shown on a page must sit inside an element that names its source:
 // data-facts="<FACTS.md ids>" or data-nofacts="<reason>". Hard-coded numbers in components fail here.
-const PAGES = [
-  '/',
-  '/styleguide',
-  '/404',
-  '/work/shill-or-chill',
-  '/work/junction-x-turku',
-  '/work/sky-island-tower-defense',
-  '/cv',
-];
 
 for (const path of PAGES) {
   test(`every number on ${path} has a source`, async ({ page }) => {

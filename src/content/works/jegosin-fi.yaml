@@ -1,0 +1,31 @@
+order: 10
+title: jegosin.fi
+kind: web
+label: { text: 'Own service · Solo with AI agents · Dec 2026', facts: [JF1, JF3, AG1] }
+oneliner:
+  text: My own service. **Websites and pickup ordering** for local businesses around Forssa, in Finnish and English.
+  facts: [JF1]
+result: { text: Open for clients, facts: [JF1] }
+room: '#d8d0c0'
+object:
+  {
+    src: corner-shop,
+    name: Corner shop,
+    turn: -28,
+    note: 'The kind of client it is for. Modelled for this page.',
+    facts: [OB1],
+  }
+results:
+  - { value: Live, label: in Finnish and English, facts: [JF1] }
+  - { value: '3', label: 'demo sites: pizzeria, barber, car service', facts: [JF2] }
+stack: { items: [Astro, TypeScript, GSAP, Playwright, Cloudflare Workers], facts: [JF3] }
+media:
+  - src: /media/projects/jegosin-fi
+    alt: The home page of jegosin.fi with a portrait of Kirill and the line "Websites and ordering systems for local businesses".
+    caption: { text: The home page }
+blocks:
+  - lead: The offer
+    text: A business sees **a free demo of its own site** before it decides anything.
+    facts: [JF2]
+links:
+  - { label: Visit the site, href: 'https://jegosin.fi', facts: [JF1] }

@@ -1,0 +1,22 @@
+---
+/** Text stretched to exactly fill its column (sizes from `npm run fit`). */
+import type { HTMLTag } from 'astro/types';
+import fit from '../lib/fit.json';
+
+interface Props {
+  text: string;
+  as?: HTMLTag;
+  class?: string;
+}
+const { text, as: Tag = 'span', class: cls, ...rest } = Astro.props;
+const f = (fit as Record<string, { wdth: number; size: number; gap: number }>)[text];
+if (!f) throw new Error(`"${text}" is not in src/lib/fit.json: run npm run fit`);
+---
+
+<Tag
+  class:list={['fit', cls]}
+  style={`--wdth: ${f.wdth}; --size: ${f.size}; --gap: ${f.gap}`}
+  {...rest}
+>
+  {text}
+</Tag>

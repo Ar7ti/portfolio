@@ -1,0 +1,52 @@
+order: 4
+title: Sky Island Tower Defense
+short: Sky Island TD
+kind: game
+label: { text: 'Roblox · Solo · May to Nov 2026', facts: [ST9, ST10] }
+oneliner:
+  text: A co-op tower defense on Roblox. **Up to 4 players** hold a floating island against **15 waves** and a boss.
+  facts: [ST5, ST6]
+result: { text: Live on Roblox, facts: [ST1] }
+room: '#4fb4f0'
+object:
+  {
+    src: sky-island,
+    name: Sky island,
+    turn: 24,
+    note: 'After the map in the game. Modelled for this page.',
+    facts: [OB1],
+  }
+results:
+  - { value: Live, label: 'on Roblox since 25 Oct 2026', facts: [ST1, ST2] }
+  - { value: '223', label: 'commits, all mine', facts: [ST10], asOf: 2026-11-18 }
+  - { value: 23K, label: lines of React-lua interface, facts: [ST14] }
+stack: { items: [Luau, React-lua, Rojo, Python], facts: [ST11, ST12] }
+media:
+  - kind: video
+    src: /media/projects/sky-island-gameplay
+    poster: /media/projects/sky-island-gameplay-poster
+    alt: Gameplay on a lava map, towers firing at a wave of enemies and the Colossus boss.
+    caption: { text: Gameplay from a Roblox Studio playtest, facts: [ST18] }
+  - src: /media/projects/sky-island-map
+    alt: The floating island map from above, with a winding path, a river and a castle with purple roofs.
+    caption: { text: The map }
+blocks:
+  - lead: My part
+    text: '**Everything.** More than half the code is the UI: **~23K lines of React-lua**, which I switched to in July, two months in.'
+    facts: [ST9, ST14]
+  - lead: Hardest call
+    text: Moving **every place onto one live save store**. Old rewards are credited **exactly once**, so nobody loses progress or gets it twice.
+    facts: [ST15]
+  - lead: Proof it works
+    text: 'My **Python scripts drive Roblox Studio**: they play through a wave, try bad placements, check phone layouts and measure frame times.'
+    facts: [ST12, ST17]
+  - lead: Next time
+    text: Get **real players testing before launch**, not after.
+    source: Kirill
+links:
+  - {
+      label: Play on Roblox,
+      href: 'https://www.roblox.com/games/86140743290043/Sky-Island-Tower-Defense',
+      facts: [ST1],
+    }
+  - { label: Read the code, href: 'https://github.com/Ar7ti/sky-island-td-showcase', facts: [ST12] }

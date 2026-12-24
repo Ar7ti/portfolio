@@ -1,87 +1,36 @@
-# Global copy, hero, contact and 404. Source: plan/COPY.md §0, §1, §9, §10.
-# `**word**` = HL (bold / accent). Any number needs `facts: [FACTS.md ids]` or `nofacts: <reason>`.
+# Global copy. `**word**` is bold. Any number needs `facts: [FACTS.md ids]` or `nofacts: <reason>`.
 site:
-  title: Kirill Jegosin · games, web products & AI tools
+  title: Kirill Jegosin · everything I’ve built
   description:
     text: >-
-      18-year-old builder from Finland. Won the Oxylabs challenge at Junction 2026, shipped a solo
-      Roblox game. Open to internships and junior roles.
-    facts: [P2, H3, ST1, ST9, P11]
+      Games, AI tools and websites by Kirill Jegosin. Leaf through the projects, turn them over and
+      take a 3D object out of each one.
+    nofacts: 3D is a word here
   og:
-    title: Kirill Jegosin
-    description: I build games, web products & AI tools. Won the Oxylabs challenge at Junction 2026.
-    facts: [H3]
-  nav:
-    - { label: Work, href: '/#work' }
-    - { label: Hackathons, href: '/#hackathons' }
-    - { label: Timeline, href: '/#timeline' }
-    - { label: Contact, href: '/#contact' }
-  skipLink: Skip to the point
-  motionToggle: { calm: Pause animation, back: Play animation }
-  footer:
-    code:
-      {
-        text: 'Built with AI coding agents I direct and review. Code, prompts and decisions are public →',
-        label: github.com/Ar7ti/portfolio,
-        href: 'https://github.com/Ar7ti/portfolio',
-      }
-    checked: { text: Numbers checked, nofacts: date of the last fact check (plan/FACTS.md header) }
-    checkedOn: 2026-11-20
-
+    title: Everything I’ve built · Kirill Jegosin
+    description: { text: 'Games, AI tools and websites. Leaf through them and turn them over.' }
   hero:
-    label: { text: '**Kirill Jegosin** · 18 · ICT student · Finland', facts: [P1, P2, P3] }
-    h1: ['I build games,', web products, '& AI tools.']
+    h1: [Everything, I’ve built]
     line:
-      {
-        text: 'Open to **internships, summer jobs & junior roles**. Remote, or near Forssa.',
-        facts: [P11],
-      }
-    # What he writes, so a recruiter can match a role (OR3/LS4 TypeScript + React, SC11 Python, ST11 Luau).
-    stack: { text: 'TypeScript · React · Python · Luau', facts: [OR3, LS4, SC11, ST11] }
-    chips:
-      - {
-          value: Won,
-          label: 'Oxylabs challenge · Junction 2026 · AI meme tracker',
-          facts: [H3, SC1, SC3],
-          highlight: true,
-          icon: trophy,
-        }
-      - {
-          value: '223',
-          label: commits · solo Roblox game,
-          facts: [ST10, ST9],
-          asOf: 2026-11-18,
-          icon: commit,
-        }
-      - { value: 2.6M, label: views · Roblox Shorts, facts: [YT2], asOf: 2026-11-19, icon: youtube }
-    contacts: [email, linkedin, github, cv]
-
+      { text: '**Kirill Jegosin.** 10 projects: games, AI tools and websites.', facts: [SH1, P1] }
+    start: Look through them
+    all: See the list
+  list:
+    h2: All projects
+    small: Small things
+  kinds: { all: All, game: Games, ai: AI tools, web: Websites, video: Video }
   contact:
-    label: Contact
-    h2: Let's build something.
+    h2: Say hello
     line:
-      text: 'Open to **internships, summer jobs & junior roles**. Remote, or on-site **within ~1 hour of Forssa**.'
+      text: 'Open to **internships, summer jobs and junior roles**. Remote, or on-site within ~1 hour of Forssa.'
       facts: [P11]
-    contacts: [email, linkedin, github, cv, telegram]
-    small:
-      - { text: 'ICT student at FAI (LHKK), since 2025', facts: [P3] }
-      - { text: Applying to Aalto University in 2027, facts: [P12] }
-      - { text: 'Kanta-Häme, Finland', facts: [P2] }
-
-  # Not in COPY.md: from the approved design mock, DECISIONS.log 2026-11-20.
-  more: { label: More work, h2: Also built. }
-
-  timeline: { label: Timeline, h2: 'What I shipped, when.', next: next }
-
+    copy: Copy
+    copied: Copied
+  footer:
+    text: Built with AI coding agents I direct and review.
+    label: Code of this site
+    href: https://github.com/Ar7ti/portfolio
   notFound:
-    label: { text: '404', nofacts: HTTP status code }
-    h1: This island sank.
-    body: The page you wanted isn't here.
-    button: { label: Back to the surface, href: '/' }
-
-  # Copy-to-clipboard next to the email button (contact section).
-  copyEmail: { button: Copy, done: Copied, status: Email address copied }
-
-  # Home page: each case ends in a link to its full page (case pages end in the Contact section).
-  caseLink: Full case study
-  receipts: { summary: Receipts, checked: checked, markLabel: 'Receipt:' }
+    title: { text: '404', nofacts: HTTP status code }
+    body: This page isn’t in the pile.
+    button: Back to the projects

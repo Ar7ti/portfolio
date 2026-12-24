@@ -1,0 +1,24 @@
+---
+/** A sourced piece of copy: `**bold**` works, the FACTS ids go to data-facts for the tests. */
+import type { HTMLTag } from 'astro/types';
+import { rich } from '../lib/rich';
+
+interface Props {
+  as?: HTMLTag;
+  class?: string;
+  claim: {
+    text: string;
+    facts?: string[];
+    nofacts?: string | undefined;
+    source?: string | undefined;
+  };
+}
+const { as: Tag = 'p', class: cls, claim } = Astro.props;
+---
+
+<Tag
+  class={cls}
+  data-facts={claim.facts?.length ? claim.facts.join(' ') : undefined}
+  data-nofacts={claim.nofacts}
+  set:html={rich(claim.text)}
+/>
